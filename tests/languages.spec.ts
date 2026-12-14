@@ -64,18 +64,44 @@ for (const width of [320,390,541,721,801,1366]) {
   });
 }
 
+const routes = ['/','/pl/','/work/myesp/','/pl/work/myesp/'];
+
 test('localized metadata and error page', async ({page}) => {
-  for (const path of ['/','/pl/','/work/myesp/','/pl/work/myesp/']) {
+  for (const path of routes) {
     await page.goto(path);
+    const pl = path.startsWith('/pl/');
+    await expect(page.locator('html')).toHaveAttribute('lang', pl ? 'pl' : 'en');
     const json = await page.locator('script[type="application/ld+json"]').textContent();
     expect(JSON.parse(json!)['@type']).toBe('Person');
     if (process.env.SITE_URL) {
-      await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href',new URL(path,process.env.SITE_URL).href);
-      await expect(page.locator('link[hreflang]')).toHaveCount(3);
+      const absolute = (route: string) => new URL(route, process.env.SITE_URL).href;
+      const english = path.replace(/^\/pl\//, '/');
+      await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', absolute(path));
+      for (const [lang, route] of Object.entries({ en:english, pl:`/pl${english}`, 'x-default':english })) {
+        await expect(page.locator(`link[hreflang="${lang}"]`)).toHaveAttribute('href',absolute(route));
+      }
+      const image = pl ? '/portfolio-pl.png' : '/portfolio.png';
+      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content',absolute(image));
+      expect((await page.request.get(image)).headers()['content-type']).toContain('image/png');
     }
   }
   expect((await page.goto('/missing-page/'))?.status()).toBe(404);
   await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex');
+});
+
+test('robots and sitemap match the published routes', async ({request}) => {
+  const robots = await (await request.get('/robots.txt')).text();
+  expect(robots).toContain('User-agent: *');
+  if (!process.env.SITE_URL) {
+    expect(robots).not.toContain('Sitemap:');
+    return;
+  }
+  const origin = new URL(process.env.SITE_URL).origin;
+  expect(robots).toContain(`Sitemap: ${origin}/sitemap-index.xml`);
+  expect(await (await request.get('/sitemap-index.xml')).text()).toContain(`${origin}/sitemap-0.xml`);
+  const sitemap = await (await request.get('/sitemap-0.xml')).text();
+  for (const path of routes) expect(sitemap).toContain(`<loc>${origin}${path}</loc>`);
+  expect(sitemap).not.toContain('/404');
 });
 
 for (const colorScheme of ['dark','light'] as const) {
@@ -83,7 +109,7 @@ for (const colorScheme of ['dark','light'] as const) {
     test.skip(browserName !== 'chromium', 'Run axe once per theme in Chromium');
     test.setTimeout(90000);
     await page.emulateMedia({colorScheme});
-    for (const path of ['/','/pl/','/work/myesp/','/pl/work/myesp/','/404.html']) {
+    for (const path of [...routes,'/404.html']) {
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
       const {violations} = await new AxeBuilder({page})

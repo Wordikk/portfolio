@@ -7,7 +7,7 @@ const { lang } = Astro.props;
 const home = lang === 'pl' ? '/pl/' : '/';
 const copy = {
   en: {
-    description: 'Follow a service request from a laser cutting machine to the customer’s report and explore my work on MyESP with React, .NET and Azure.',
+    description: 'Follow a service request from the machine operator to the customer’s service report. See how I used React, .NET and Azure on MyESP.',
     back: 'Selected work',
     intro: 'MyESP is the service platform for Eagle Lasers. Operators report problems at the machine, service teams plan visits and customers review the results online.',
     walkthrough: 'Platform walkthrough',
@@ -15,8 +15,8 @@ const copy = {
     scenario: 'An operator spots a rough edge on three consecutive parts. Follow the request from the shop floor to the customer’s service report.',
     architecture: 'Platform architecture',
     question: 'Why does Desktop go through Link?',
-    constraint: 'Different machine control systems expose data in different ways. At startup, Link detects the control system and selects the right way to read the machine’s serial number, logs and controller data.',
-    tradeoff: 'Desktop calls Link’s local HTTP API instead of connecting directly to Azure. Link handles cloud sync. This keeps machine-specific code and sync logic out of the operator interface, but Desktop depends on the local service to submit a request.',
+    constraint: 'Machine controllers expose data in different ways. Operators still need a consistent way to report a problem, regardless of the machine they use.',
+    tradeoff: 'Desktop handles the operator interface. Link handles machine integration and cloud synchronization. This separation keeps machine-specific logic out of the interface, but Desktop relies on Link to submit a request.',
     engineering: 'Engineering',
     contribution: 'My contribution',
     areas: [
@@ -27,16 +27,16 @@ const copy = {
     more: 'More about my experience',
   },
   pl: {
-    description: 'Zobacz, jak zgłoszenie z wycinarki laserowej trafia do serwisu i jak pracowałem nad platformą MyESP z użyciem Reacta, .NET i Azure.',
-    back: 'Wybrane projekty',
+    description: 'Prześledź drogę zgłoszenia od operatora maszyny do raportu dla klienta. Zobacz, jak wykorzystałem React, .NET i Azure w MyESP.',
+    back: 'Wybrany projekt',
     intro: 'MyESP to platforma serwisowa Eagle Lasers. Operator zgłasza problem przy maszynie, zespół serwisowy planuje wizytę, a klient sprawdza jej wyniki online.',
     walkthrough: 'Jak działa platforma',
     heading: 'Jedno zgłoszenie. Cztery aplikacje.',
     scenario: 'Operator zauważa nierówną krawędź na trzech kolejnych detalach. Prześledź drogę zgłoszenia od hali produkcyjnej po raport serwisowy dla klienta.',
     architecture: 'Architektura platformy',
     question: 'Dlaczego Desktop korzysta z usługi Link?',
-    constraint: 'Różne układy sterowania maszyną udostępniają dane na różne sposoby. Przy uruchomieniu Link rozpoznaje układ sterowania i dobiera sposób odczytu numeru seryjnego maszyny, logów i danych ze sterownika.',
-    tradeoff: 'Zamiast łączyć się bezpośrednio z Azure, Desktop wywołuje lokalne API HTTP usługi Link. To Link synchronizuje dane z chmurą. Dzięki temu aplikacja operatora nie musi obsługiwać różnych układów sterowania ani synchronizacji, ale do wysłania zgłoszenia potrzebuje działającej usługi lokalnej.',
+    constraint: 'Sterowniki maszyn udostępniają dane na różne sposoby. Operator powinien jednak móc zgłosić problem w taki sam sposób na każdej maszynie.',
+    tradeoff: 'Desktop odpowiada za interfejs operatora, a Link za integrację z maszyną i synchronizację z chmurą. Dzięki temu kod interfejsu nie zależy od typu sterownika. Żeby wysłać zgłoszenie, Desktop potrzebuje jednak działającej usługi Link.',
     engineering: 'Prace programistyczne',
     contribution: 'Mój wkład',
     areas: [
@@ -48,7 +48,7 @@ const copy = {
   },
 }[lang];
 ---
-<Layout lang={lang} title="MyESP — Mateusz Kropidłowski" description={copy.description}>
+<Layout lang={lang} title={`MyESP — ${lang === 'pl' ? 'Platforma serwisowa' : 'Service platform'} | Mateusz Kropidłowski`} description={copy.description}>
   <div class="lead">
     <a href={`${home}#work`}>← {copy.back}</a>
     <h1>MyESP<span>.</span></h1>
