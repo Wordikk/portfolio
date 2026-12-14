@@ -1,6 +1,25 @@
-import "./MyEsp.css";
+import "./MyEsp.css"
+import {
+  type Lang,
+  type Range,
+  type Region,
+  type DayPoint,
+  customerMachines,
+  fleetDays,
+  formatDay,
+  formatPercent,
+  formatVisit,
+  machineById,
+  machineDays,
+  requests,
+  statusLabel,
+  summarize,
+  dayPercent,
+  chartViewWidth,
+} from "./myEspDemo"
 
-type Lang = "en" | "pl";
+type LangProp = Lang
+
 const steps = [
   {
     id: "desktop",
@@ -62,9 +81,9 @@ const steps = [
     },
     icon: "M3 4h18v16H3z M3 9h18 M9 9v11",
   },
-] as const;
+] as const
 
-type Step = (typeof steps)[number];
+type Step = (typeof steps)[number]
 
 function Icon({ path }: { path: string }) {
   return (
@@ -72,13 +91,299 @@ function Icon({ path }: { path: string }) {
       fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
       <path d={path} />
     </svg>
-  );
+  )
 }
 
-function Illustration({ step, lang }: { step: Step; lang: Lang }) {
-  const pl = lang === "pl";
-  const quality = pl ? "Jakość cięcia" : "Cut quality";
-  const days = pl ? ["Pon", "Wt", "Śr", "Czw", "Pt"] : ["Mon", "Tue", "Wed", "Thu", "Fri"];
+function ChartBars({ days, lang }: { days: DayPoint[], lang: Lang }) {
+  return (
+    <g data-esp-bars>
+      {days.map((day, index) => {
+        const value = dayPercent(day)
+        const height = value === null ? 4 : Math.max(6, Math.round((value / 100) * 72))
+        const y = 80 - height
+        const title = value === null
+          ? (lang === "pl" ? `${formatDay(day.date, lang)}: brak pomiaru` : `${formatDay(day.date, lang)}: no measurement`)
+          : `${formatDay(day.date, lang)}: ${formatPercent(value, lang)}`
+        const barClass = value === null
+          ? "esp-chart-bar esp-chart-bar--missing"
+          : value === 0
+            ? "esp-chart-bar esp-chart-bar--zero"
+            : "esp-chart-bar"
+        return (
+          <rect
+            key={day.date}
+            className={barClass}
+            data-date={day.date}
+            x={index * 14}
+            y={y}
+            width={12}
+            height={height}
+            rx={2}
+            fill={value !== null && value !== 0 ? "var(--esp-blue)" : undefined}
+          >
+            <title>{title}</title>
+          </rect>
+        )
+      })}
+    </g>
+  )
+}
+
+function AvailabilityBlock({
+  lang,
+  days,
+  heading,
+  chartId,
+}: {
+  lang: Lang
+  days: DayPoint[]
+  heading: string
+  chartId: string
+}) {
+  const pl = lang === "pl"
+  const summary = summarize(days)
+  const missingNote = summary.missing
+    ? (pl ? `${summary.missing} dni bez pomiaru w tym okresie.` : `${summary.missing} days without measurement in this period.`)
+    : (pl ? "Wszystkie dni mają pomiar dostępności." : "Every day has an availability reading.")
+
+  return (
+    <section className="esp-availability" aria-labelledby={chartId}>
+      <div className="esp-availability-head">
+        <h4 id={chartId} data-esp-heading={chartId.startsWith("esp-main") ? "" : undefined}>{heading}</h4>
+        <p className="esp-kpi">
+          <span data-esp-summary-percent>{formatPercent(summary.percent, lang)}</span>
+          <small data-esp-summary-note>{missingNote}</small>
+        </p>
+      </div>
+      <svg className="esp-chart" viewBox={`0 0 ${chartViewWidth(days.length)} 88`} role="img" aria-labelledby={chartId}>
+        <ChartBars days={days} lang={lang} />
+      </svg>
+      <p className="esp-sr" data-esp-chart-status aria-live="polite" />
+      <div className="esp-table-wrap">
+        <table className="esp-table">
+          <caption>{pl ? "Dostępność dzień po dniu" : "Daily availability"}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{pl ? "Dzień" : "Day"}</th>
+              <th scope="col">{pl ? "Dostępność" : "Availability"}</th>
+            </tr>
+          </thead>
+          <tbody data-esp-table-body>
+            {days.map(day => {
+              const value = dayPercent(day)
+              const cell = value === null
+                ? (pl ? "Brak pomiaru" : "No measurement")
+                : formatPercent(value, lang)
+              return (
+                <tr key={day.date}>
+                  <th scope="row">{formatDay(day.date, lang)}</th>
+                  <td>{cell}</td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )
+}
+
+function MainDashboard({ lang }: { lang: Lang }) {
+  const pl = lang === "pl"
+  const range: Range = 30
+  const region: Region = "north"
+  const days = fleetDays(region, range)
+
+  return (
+    <div
+      className="esp-demo esp-demo-main"
+      data-esp-dashboard
+      data-esp-view="main"
+      data-esp-scope-kind="fleet"
+    >
+      <div className="esp-sheet esp-sheet-wide">
+        <div className="esp-bar">
+          <Icon path={steps[2].icon} />
+          MyESP Main
+          <span>{pl ? "Koordynator serwisu" : "Service coordinator"}</span>
+        </div>
+        <div className="esp-body esp-dash">
+          <p className="esp-preset">
+            {pl ? "Północ" : "North"}
+            {" · "}
+            {pl ? "30 dni" : "30 days"}
+            {" · "}
+            {formatPercent(summarize(days).percent, lang)}
+          </p>
+          <fieldset className="esp-filters">
+            <legend>{pl ? "Filtry listy zgłoszeń" : "Request list filters"}</legend>
+            <label>
+              {pl ? "Region" : "Region"}
+              <select data-esp-region defaultValue="north" name="region">
+                <option value="north">{pl ? "Północ" : "North"}</option>
+                <option value="south">{pl ? "Południe" : "South"}</option>
+                <option value="all">{pl ? "Wszystkie" : "All"}</option>
+              </select>
+            </label>
+            <label>
+              {pl ? "Status" : "Status"}
+              <select data-esp-request-status defaultValue="all" name="requestStatus">
+                <option value="all">{pl ? "Wszystkie" : "All"}</option>
+                <option value="open">{statusLabel("open", lang)}</option>
+                <option value="scheduled">{statusLabel("scheduled", lang)}</option>
+                <option value="resolved">{statusLabel("resolved", lang)}</option>
+              </select>
+            </label>
+          </fieldset>
+          <div className="esp-requests" data-esp-request-list aria-label={pl ? "Zgłoszenia serwisowe" : "Service requests"}>
+            {requests.map(request => {
+              const machine = machineById(request.machineId)
+              const open = request.id === "SR-042"
+              return (
+                <details
+                  key={request.id}
+                  className="esp-request"
+                  data-request-id={request.id}
+                  data-status={request.status}
+                  data-region={request.region}
+                  hidden={request.region === "south"}
+                  open={open}
+                >
+                  <summary>
+                    <b>{request.id}</b>
+                    <span>{machine?.name}</span>
+                    <em>{statusLabel(request.status, lang)}</em>
+                  </summary>
+                  <dl>
+                    <div>
+                      <dt>{pl ? "Przypisany serwisant" : "Assigned technician"}</dt>
+                      <dd>{request.technician ?? (pl ? "Nieprzypisany" : "Unassigned")}</dd>
+                    </div>
+                    <div>
+                      <dt>{pl ? "Wizyta" : "Visit"}</dt>
+                      <dd>{formatVisit(request.visit, lang)}</dd>
+                    </div>
+                    <div>
+                      <dt>{pl ? "Opis" : "Summary"}</dt>
+                      <dd>{request.id === "SR-042"
+                        ? (pl ? "Nierówna krawędź na trzech ostatnich detalach." : "Rough edge on the last three parts.")
+                        : (pl ? "Zgłoszenie utrzymaniowe." : "Routine maintenance request.")}</dd>
+                    </div>
+                  </dl>
+                </details>
+              )
+            })}
+          </div>
+          <p className="esp-empty" data-esp-request-empty hidden>
+            {pl ? "Brak zgłoszeń dla wybranych filtrów." : "No requests match the selected filters."}
+          </p>
+          <fieldset className="esp-filters esp-filters-inline">
+            <legend>{pl ? "Dostępność floty" : "Fleet availability"}</legend>
+            <label>
+              {pl ? "Okres" : "Range"}
+              <select data-esp-range defaultValue="30" name="range">
+                <option value="7">{pl ? "7 dni" : "7 days"}</option>
+                <option value="30">{pl ? "30 dni" : "30 days"}</option>
+              </select>
+            </label>
+          </fieldset>
+          <AvailabilityBlock
+            lang={lang}
+            days={days}
+            heading={pl ? "Flota regionu północ" : "North region fleet"}
+            chartId="esp-main-chart"
+          />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function PortalDashboard({ lang }: { lang: Lang }) {
+  const pl = lang === "pl"
+  const machine = customerMachines[0]
+  const range: Range = 30
+  const days = machine ? machineDays(machine, range) : []
+
+  return (
+    <div
+      className="esp-demo esp-demo-portal"
+      data-esp-dashboard
+      data-esp-view="portal"
+      data-esp-scope-kind="machine"
+    >
+      <div className="esp-sheet esp-sheet-wide">
+        <div className="esp-bar">
+          <Icon path={steps[3].icon} />
+          MyESP Portal
+          <span data-esp-machine-label>Laser 02</span>
+        </div>
+        <div className="esp-body esp-dash">
+          <p className="esp-preset">
+            {machine?.name ?? "Laser 02"}
+            {" · "}
+            {pl ? "30 dni" : "30 days"}
+            {" · "}
+            {formatPercent(summarize(days).percent, lang)}
+          </p>
+          <fieldset className="esp-filters">
+            <legend>{pl ? "Maszyna klienta" : "Customer machine"}</legend>
+            <label>
+              {pl ? "Laser" : "Laser"}
+              <select data-esp-machine defaultValue="l02" name="machine">
+                {customerMachines.map(item => (
+                  <option key={item.id} value={item.id}>{item.name}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              {pl ? "Okres" : "Range"}
+              <select data-esp-range defaultValue="30" name="range">
+                <option value="7">{pl ? "7 dni" : "7 days"}</option>
+                <option value="30">{pl ? "30 dni" : "30 days"}</option>
+              </select>
+            </label>
+          </fieldset>
+          <AvailabilityBlock
+            lang={lang}
+            days={days}
+            heading={pl ? "Dostępność maszyny" : "Machine availability"}
+            chartId="esp-portal-chart"
+          />
+          <section className="esp-timeline" aria-label={pl ? "Postęp SR-042" : "SR-042 progress"}>
+            <h4>SR-042</h4>
+            <ol>
+              <li><b>{pl ? "Zgłoszono" : "Submitted"}</b><span>2024-05-12</span></li>
+              <li><b>{pl ? "Wizyta zaplanowana" : "Visit scheduled"}</b><span>{formatVisit("2024-05-14T09:30", lang)}</span></li>
+              <li><b>{statusLabel("resolved", lang)}</b><span>{pl ? "Kalibracja stołu, potwierdzono jakość cięcia." : "Table recalibrated, cut quality confirmed."}</span></li>
+            </ol>
+          </section>
+          <p className="esp-empty" data-esp-report-empty hidden>
+            {pl ? "Ta maszyna nie ma raportu w tym przykładzie." : "This machine has no report in the example."}
+          </p>
+          <details className="esp-report-details" data-esp-report-details>
+            <summary>
+              <Icon path="M5 2h10l4 4v16H5z M14 2v6h5 M9 12h6 M9 16h4" />
+              {pl ? "Raport serwisowy (symulacja)" : "Service report (simulation)"}
+              <small>PDF</small>
+            </summary>
+            <p data-esp-report-body>
+              {pl
+                ? "Wizyta 14.05.2024: wymieniono końcówkę, skorygowano parametry cięcia i wykonano próbne detale. Dostępność Laser 02 w ostatnich 30 dniach: 81,1%."
+                : "Visit on 14 May 2024: nozzle replaced, cut parameters adjusted and test parts completed. Laser 02 availability over the last 30 days: 81.1%."}
+            </p>
+          </details>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function Illustration({ step, lang }: { step: Step, lang: Lang }) {
+  const pl = lang === "pl"
+  const quality = pl ? "Jakość cięcia" : "Cut quality"
+  if (step.id === "main") return <MainDashboard lang={lang} />
+  if (step.id === "portal") return <PortalDashboard lang={lang} />
   return (
     <div className="esp-stage" aria-hidden="true">
       <div className="esp-sheet">
@@ -108,49 +413,32 @@ function Illustration({ step, lang }: { step: Step; lang: Lang }) {
             <small>Laser 02 → {pl ? "Serwis" : "Service team"}</small>
           </div>
         )}
-        {step.id === "main" && (
-          <div className="esp-body">
-            <small>{pl ? "Kalendarz serwisu · Maj" : "Service calendar · May"}</small>
-            <div className="esp-week">
-              {days.map((day, i) => (
-                <span key={day}>{day}<b>{12 + i}</b></span>
-              ))}
-            </div>
-            <div className="esp-event"><b>09:30</b> Laser 02 · {pl ? "Wizyta serwisowa" : "Site visit"}</div>
-          </div>
-        )}
-        {step.id === "portal" && (
-          <div className="esp-body">
-            <small>Laser 02 · {quality}</small>
-            <strong className="esp-status">{pl ? "Rozwiązano" : "Resolved"}</strong>
-            <div className="esp-report">
-              <Icon path="M5 2h10l4 4v16H5z M14 2v6h5 M9 12h6 M9 16h4" />
-              {pl ? "Raport serwisowy" : "Service report"} <small>PDF</small>
-            </div>
-          </div>
-        )}
       </div>
     </div>
-  );
+  )
 }
 
-export default function MyEsp({ lang }: { lang: Lang }) {
-  const pl = lang === "pl";
+export default function MyEsp({ lang }: { lang: LangProp }) {
+  const pl = lang === "pl"
 
   return (
     <div className="esp-flow">
-      <div className="esp-caption">SR-042 <span>{pl ? "Fikcyjne zgłoszenie · Widoki poglądowe" : "Fictional service request · Illustrative views"}</span></div>
+      <div className="esp-caption">
+        SR-042{" "}
+        <span>
+          {pl ? "Fikcyjne zgłoszenie · symulacja interfejsu" : "Fictional request · interface simulation"}
+        </span>
+      </div>
       <nav className="esp-nav" aria-label={pl ? "Przebieg zgłoszenia serwisowego SR-042" : "Follow service request SR-042"}>
         {steps.map((step, i) => (
-          <a key={step.id} id={step.id} href={`#${step.id}`}
-            aria-controls={`esp-${step.id}`}>
+          <a key={step.id} id={step.id} href={`#${step.id}`} aria-controls={`esp-${step.id}`}>
             <span>0{i + 1}</span>
             <b>{step.name}</b>
             <small>{step[lang].role}</small>
           </a>
         ))}
       </nav>
-      <div aria-live="polite" aria-atomic="true">
+      <div>
         {steps.map((step, i) => (
           <div key={step.id} id={`esp-${step.id}`} className="esp-panel">
             <div className="esp-copy">
@@ -168,5 +456,5 @@ export default function MyEsp({ lang }: { lang: Lang }) {
         ))}
       </div>
     </div>
-  );
+  )
 }

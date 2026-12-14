@@ -12,7 +12,8 @@ const copy = {
     intro: 'MyESP is the service platform for Eagle Lasers. Operators report problems at the machine, service teams plan visits and customers review the results online.',
     walkthrough: 'Platform walkthrough',
     heading: 'One request. Four applications.',
-    scenario: 'An operator spots a rough edge on three consecutive parts. Follow the request from the shop floor to the customer’s service report.',
+    scenario: 'An operator spots a rough edge on three consecutive parts. Follow the request from the shop floor to the customer’s service report. Compare the coordinator view in <a href="#main">Main</a> and the customer view in <a href="#portal">Portal</a>.',
+    disclaimer: 'The interactive views below are a fictional simulation for this portfolio. They are not connected to production EAGLE systems or live customer data.',
     architecture: 'Platform architecture',
     question: 'Why does Desktop go through Link?',
     constraint: 'Machine controllers expose data in different ways. Operators still need a consistent way to report a problem, regardless of the machine they use.',
@@ -20,10 +21,11 @@ const copy = {
     engineering: 'Engineering',
     contribution: 'My contribution',
     areas: [
-      ['Web & API', 'I worked directly with service technicians and built React and TypeScript interfaces with TanStack Query and Zustand. I implemented REST APIs with ASP.NET Core, EF Core and SQL Server.'],
+      ['Web & API', 'I worked directly with service technicians and built React and TypeScript dashboards for Main and Portal with TanStack Query and Zustand. I implemented REST APIs with ASP.NET Core, EF Core and SQL Server.'],
       ['Machine integration', 'I contributed to MyESP Link, a .NET 6 service running on the machine. I worked on its local HTTP API, SQLite, MQTT and integrations with the operator panel (HMI) and industrial controllers (PLCs).'],
       ['Testing & delivery', 'I implemented recurring and one-off jobs with Hangfire, wrote unit and integration tests with NUnit and deployed MyESP to production in Azure using the team’s existing CI/CD workflows.'],
     ],
+    demoNote: 'In the walkthrough simulation above, one fictional dataset powers the availability chart and the day-by-day table so the numbers always stay in sync.',
     more: 'More about my experience',
   },
   pl: {
@@ -32,7 +34,8 @@ const copy = {
     intro: 'MyESP to platforma serwisowa Eagle Lasers. Operator zgłasza problem przy maszynie, zespół serwisowy planuje wizytę, a klient sprawdza jej wyniki online.',
     walkthrough: 'Jak działa platforma',
     heading: 'Jedno zgłoszenie. Cztery aplikacje.',
-    scenario: 'Operator zauważa nierówną krawędź na trzech kolejnych detalach. Prześledź drogę zgłoszenia od hali produkcyjnej po raport serwisowy dla klienta.',
+    scenario: 'Operator zauważa nierówną krawędź na trzech kolejnych detalach. Prześledź drogę zgłoszenia od hali produkcyjnej po raport serwisowy dla klienta. Porównaj widok koordynatora w <a href="#main">Main</a> i widok klienta w <a href="#portal">Portal</a>.',
+    disclaimer: 'Interaktywne widoki poniżej to fikcyjna symulacja na potrzeby portfolio. Nie są połączone z produkcyjnymi systemami EAGLE ani danymi klientów.',
     architecture: 'Architektura platformy',
     question: 'Dlaczego Desktop korzysta z usługi Link?',
     constraint: 'Sterowniki maszyn udostępniają dane na różne sposoby. Operator powinien jednak móc zgłosić problem w taki sam sposób na każdej maszynie.',
@@ -40,10 +43,11 @@ const copy = {
     engineering: 'Prace programistyczne',
     contribution: 'Mój wkład',
     areas: [
-      ['Aplikacje webowe i API', 'Współpracowałem bezpośrednio z serwisantami. Tworzyłem interfejsy w React i TypeScript z użyciem TanStack Query i Zustand. Implementowałem API REST w ASP.NET Core z EF Core i SQL Server.'],
+      ['Aplikacje webowe i API', 'Współpracowałem bezpośrednio z serwisantami. Budowałem pulpity Main i Portal w React i TypeScript z TanStack Query i Zustand. Implementowałem API REST w ASP.NET Core z EF Core i SQL Server.'],
       ['Integracja z maszyną', 'Współtworzyłem MyESP Link, usługę działającą na maszynie w środowisku .NET 6. Pracowałem nad lokalnym API HTTP, obsługą SQLite i MQTT oraz integracją z panelem operatora (HMI) i sterownikami PLC.'],
       ['Testy i wdrożenia', 'Implementowałem zadania cykliczne i jednorazowe w Hangfire. Pisałem testy jednostkowe i integracyjne w NUnit. Wdrażałem MyESP na produkcję w Azure, korzystając z istniejących procesów CI/CD zespołu.'],
     ],
+    demoNote: 'W symulacji powyżej jeden fikcyjny zestaw danych zasila wykres dostępności i tabelę dzień po dniu, żeby wartości zawsze były spójne.',
     more: 'Więcej o moim doświadczeniu',
   },
 }[lang];
@@ -58,7 +62,8 @@ const copy = {
   <section class="block">
     <span class="tag">01 / {copy.walkthrough}</span>
     <h2>{copy.heading}</h2>
-    <p class="intro">{copy.scenario}</p>
+    <p class="intro scenario" set:html={copy.scenario} />
+    <p class="intro disclaimer">{copy.disclaimer}</p>
     <MyEsp lang={lang} />
   </section>
   <section class="block architecture">
@@ -77,10 +82,12 @@ const copy = {
     <div class="areas">
       {copy.areas.map(([heading, body]) => <article><h3>{heading}</h3><p>{body}</p></article>)}
     </div>
+    <p class="intro demo-note">{copy.demoNote}</p>
     <a class="btn" href={`${home}#experience`}>{copy.more} →</a>
   </section>
 </Layout>
 <script>
+  import { wireEspDemos } from '../components/espDemoClient';
   // CSS :target chooses the panel; only the accessible current step needs JS.
   const steps = Array.from(document.querySelectorAll<HTMLAnchorElement>('.esp-nav a'));
   function markStep() {
@@ -92,12 +99,17 @@ const copy = {
   }
   markStep();
   window.addEventListener('hashchange', markStep);
+  const flow = document.querySelector('.esp-flow');
+  if (flow instanceof HTMLElement) wireEspDemos(flow);
 </script>
 <style>
   .lead { padding:clamp(32px,4vw,48px) 0 clamp(40px,5vw,64px) }
   .lead a,.lead h1 span { color:var(--blue) }
   .lead a:hover { text-decoration:underline }
   .intro { max-width:66ch; margin-bottom:30px }
+  .scenario :global(a) { color:var(--blue); font-weight:600; text-underline-offset:.22em }
+  .disclaimer { font-size:clamp(15px,1.2vw,17px); color:var(--muted); margin-bottom:1.25rem }
+  .demo-note { margin-top:-8px; margin-bottom:28px; font-size:clamp(15px,1.2vw,17px); color:var(--muted) }
   .block :global(.esp-flow) { padding:clamp(12px,2vw,28px); border:1px solid var(--line); border-radius:16px; background:var(--surface) }
   .architecture p { margin-bottom:0 }
   .architecture p+p { margin-top:1em }

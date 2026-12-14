@@ -52,6 +52,30 @@ test('Polish CV, contact and case study work without scripts', async ({ browser,
   await page.close();
 });
 
+test('English case study walkthrough works without scripts', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, javaScriptEnabled: false });
+  await page.goto('/work/myesp/');
+  for (const id of ['desktop', 'link', 'main', 'portal']) {
+    await page.locator(`#${id}`).click();
+    await expect(page.locator(`#esp-${id}`)).toBeVisible();
+    await expect(page.locator('.esp-panel:visible')).toHaveCount(1);
+  }
+  await page.locator('#main').click();
+  await expect(page.locator('.esp-demo-main [data-esp-summary-percent]')).toContainText('89.2%');
+  await expect(page.locator('.esp-demo-main fieldset.esp-filters').first()).toBeHidden();
+  await expect(page.locator('.esp-demo-main fieldset.esp-filters').nth(1)).toBeHidden();
+  await expect(page.locator('.esp-demo-main .esp-preset')).toContainText('North · 30 days · 89.2%');
+  await expect(page.locator('.esp-demo-main [data-esp-request-list] details:visible')).toHaveCount(2);
+  await expect(page.locator('.esp-demo-main [data-request-id="SR-051"]')).toBeHidden();
+  await page.locator('#portal').click();
+  await expect(page.locator('.esp-demo-portal fieldset.esp-filters').first()).toBeHidden();
+  await expect(page.locator('.esp-demo-portal .esp-preset')).toContainText('Laser 02 · 30 days · 81.1%');
+  await expect(page.locator('.esp-report-details summary')).toBeVisible();
+  await page.locator('.esp-report-details summary').click();
+  await expect(page.locator('[data-esp-report-body]')).toBeVisible();
+  await page.close();
+});
+
 for (const width of [320,390,541,721,801,1366]) {
   test(`Polish navigation and layout at ${width}px`, async ({page}) => {
     await page.setViewportSize({width,height:820});

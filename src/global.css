@@ -79,6 +79,8 @@ footer .tag,footer a:hover { color:#9abaFF }
 footer h2 { margin-bottom:18px }
 .contact-links { display:grid; justify-items:start; gap:4px; font-size:clamp(16px,3.5vw,32px); overflow-wrap:anywhere }
 .contact-links a { min-height:44px; align-content:center }
+footer .contact-links a,footer .actions a { display:inline-flex; align-items:center; gap:.45em }
+footer .contact-links svg,footer .actions svg { width:.9em; height:.9em; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
 .footline { margin-top:56px; padding-top:24px; border-top:1px solid #43506a; color:#d4dcf0; font-size:14px }
 @media(max-width:900px) {
   .btn { padding:12px 14px; gap:8px; font-size:14px }

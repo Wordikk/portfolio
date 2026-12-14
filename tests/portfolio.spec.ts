@@ -97,3 +97,34 @@ for (const javaScriptEnabled of [true, false]) {
     await page.close();
   });
 }
+
+test('MyESP demo filters, availability math and fictional guardrails', async ({ page }) => {
+  const eagleHosts: string[] = [];
+  page.on('request', req => {
+    const host = new URL(req.url()).hostname;
+    if (host.includes('eagle')) eagleHosts.push(host);
+  });
+  await page.goto('/work/myesp/#main');
+  await expect(page.getByText('fictional simulation', { exact: false })).toBeVisible();
+  await expect(page.getByText('Machine controllers expose data in different ways', { exact: false })).toBeVisible();
+  const percent = page.locator('.esp-demo-main [data-esp-summary-percent]');
+  await expect(percent).toHaveText('89.2%');
+  await page.locator('.esp-demo-main [data-esp-range]').selectOption('7');
+  await expect(percent).toHaveText('85.4%');
+  await page.locator('.esp-demo-main [data-esp-region]').selectOption('south');
+  await expect(page.locator('[data-esp-heading]')).toHaveText('South region fleet');
+  await page.locator('.esp-demo-main [data-esp-request-status]').selectOption('resolved');
+  await expect(page.locator('[data-esp-request-empty]')).toBeVisible();
+  await page.locator('#portal').click();
+  await expect(page.locator('.esp-demo-portal [data-esp-summary-percent]')).toHaveText('81.1%');
+  await page.locator('.esp-demo-portal [data-esp-range]').selectOption('7');
+  await expect(page.locator('.esp-demo-portal [data-esp-summary-percent]')).toHaveText('76.2%');
+  await page.locator('.esp-demo-portal [data-esp-machine]').selectOption('l07');
+  await expect(page.locator('.esp-demo-portal [data-esp-summary-percent]')).toHaveText('98.3%');
+  await expect(page.locator('[data-esp-report-details]')).toBeHidden();
+  await expect(page.locator('[data-esp-report-empty]')).toBeVisible();
+  await page.locator('.esp-demo-portal [data-esp-machine]').selectOption('l02');
+  await page.locator('.esp-report-details').click();
+  await expect(page.locator('[data-esp-report-body]')).toBeVisible();
+  expect(eagleHosts).toEqual([]);
+});
