@@ -1,5 +1,7 @@
 # Mateusz Kropidłowski · Full-Stack .NET Developer
 
+Live site: [mateuszkropidlowski.dev](https://mateuszkropidlowski.dev) · [Wersja polska](https://mateuszkropidlowski.dev/pl/)
+
 My bilingual portfolio covers industrial software, machine-side .NET services, React interfaces and Azure. The MyESP case study follows a fictional service request from a machine operator to the customer's report. It distinguishes how the platform works from my own contributions.
 
 ![Portfolio preview](public/portfolio.png)
