@@ -46,4 +46,4 @@ Use a fresh terminal afterwards to avoid reusing the test origin. The [browser t
 
 Review both CVs, the phone number in the footer, profile links, employer naming permissions and scope of the MyESP write-up. Keep internal source material and actual customer data out of the repository. The SR-042 illustrations are original mockups, not production screenshots.
 
-Set `SITE_URL` to the final HTTPS origin in the build environment for canonical links, Open Graph and sitemap generation. Run `npm run build` and serve `dist/` as static files (e.g. Azure Static Web Apps). No deployment credentials are required for local work.
+See the [Cloudflare Pages setup guide (PL)](docs/cloudflare-pages.md). Pages builds use `https://mateuszkropidlowski.dev` for canonical links, language alternates, Open Graph, structured data and sitemaps. `SITE_URL` takes precedence for CI or an alternative origin. A normal local build omits absolute production URLs. No deployment credentials are required for local work.

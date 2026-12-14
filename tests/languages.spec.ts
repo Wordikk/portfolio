@@ -65,6 +65,8 @@ for (const width of [320,390,541,721,801,1366]) {
 }
 
 const routes = ['/','/pl/','/work/myesp/','/pl/work/myesp/'];
+const expectedSite = process.env.SITE_URL ||
+  (process.env.CF_PAGES === '1' ? 'https://mateuszkropidlowski.dev' : undefined);
 
 test('localized metadata and error page', async ({page}) => {
   for (const path of routes) {
@@ -72,9 +74,12 @@ test('localized metadata and error page', async ({page}) => {
     const pl = path.startsWith('/pl/');
     await expect(page.locator('html')).toHaveAttribute('lang', pl ? 'pl' : 'en');
     const json = await page.locator('script[type="application/ld+json"]').textContent();
-    expect(JSON.parse(json!)['@type']).toBe('Person');
-    if (process.env.SITE_URL) {
-      const absolute = (route: string) => new URL(route, process.env.SITE_URL).href;
+    const person = JSON.parse(json!);
+    expect(person['@type']).toBe('Person');
+    if (expectedSite) {
+      const absolute = (route: string) => new URL(route, expectedSite).href;
+      expect(person.url).toBe(absolute(pl ? '/pl/' : '/'));
+      await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content',absolute(path));
       const english = path.replace(/^\/pl\//, '/');
       await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', absolute(path));
       for (const [lang, route] of Object.entries({ en:english, pl:`/pl${english}`, 'x-default':english })) {
@@ -92,11 +97,11 @@ test('localized metadata and error page', async ({page}) => {
 test('robots and sitemap match the published routes', async ({request}) => {
   const robots = await (await request.get('/robots.txt')).text();
   expect(robots).toContain('User-agent: *');
-  if (!process.env.SITE_URL) {
+  if (!expectedSite) {
     expect(robots).not.toContain('Sitemap:');
     return;
   }
-  const origin = new URL(process.env.SITE_URL).origin;
+  const origin = new URL(expectedSite).origin;
   expect(robots).toContain(`Sitemap: ${origin}/sitemap-index.xml`);
   expect(await (await request.get('/sitemap-index.xml')).text()).toContain(`${origin}/sitemap-0.xml`);
   const sitemap = await (await request.get('/sitemap-0.xml')).text();
