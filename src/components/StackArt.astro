@@ -1,0 +1,174 @@
+---
+interface Props { lang?: 'en' | 'pl' }
+const { lang = 'en' } = Astro.props;
+const copy = lang === 'pl' ? {
+  diagram: 'Trzy warstwy systemu: panel internetowy, usługi .NET i sterownik przemysłowy.',
+  hint: 'Wybierz warstwę, aby poznać technologie.',
+  names: ['Panel WWW', '.NET', 'Maszyna'],
+  details: [
+    'React i TypeScript wyświetlają dane maszyny.',
+    'ASP.NET Core udostępnia dane przez API REST.',
+    'Aplikacja WPF korzysta z lokalnego API usługi Link.',
+  ],
+} : {
+  diagram: 'An exploded view of three software layers: a web dashboard, .NET services and an industrial controller.',
+  hint: 'Select a layer to explore its technology.',
+  names: ['Web UI', '.NET', 'Machine'],
+  details: [
+    'React and TypeScript display machine data.',
+    'ASP.NET Core exposes data through a REST API.',
+    'The WPF app uses Link’s local HTTP API.',
+  ],
+};
+const layers = [
+  {y: 277, h: 46, face: 'url(#steel)', left: 'light-dark(#c9d5eb,#354f78)', right: 'light-dark(#a6b9d9,#263c60)', edge: 'light-dark(#637da9,#809ccd)'},
+  {y: 161, h: 22, face: 'url(#cobalt)', left: '#1745ca', right: '#12369f', edge: 'light-dark(#113ec3,#79a4ff)'},
+  {y: 45, h: 11, face: 'var(--surface)', left: 'light-dark(#dce6ff,#39588b)', right: 'light-dark(#b7caff,#233c68)', edge: 'light-dark(#5373bf,#91b6ff)'},
+];
+---
+<div class="stack-art" lang={lang}>
+<svg viewBox="0 0 560 535" role="img" aria-label={copy.diagram} xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="steel" x2="1" y2="1"><stop stop-color="light-dark(#fff,#385379)"/><stop offset="1" stop-color="light-dark(#dfe9ff,#14233b)"/></linearGradient>
+    <linearGradient id="cobalt" x2="1" y2="1"><stop stop-color="#477cff"/><stop offset="1" stop-color="#1648e8"/></linearGradient>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="1" fill="light-dark(#b4c5e8,#425881)"/></pattern>
+    <filter id="soft" x="-50%" width="200%" y="-100%" height="300%"><feGaussianBlur stdDeviation="14"/></filter>
+  </defs>
+  <rect x="1" y="1" width="558" height="533" fill="url(#dots)" opacity=".72"/>
+  <path d="M275 337l175 87-175 88-175-88z" fill="light-dark(#5676be,#2567eb)" opacity=".25" filter="url(#soft)"/>
+  <g stroke="light-dark(#829cd1,#536e9d)" stroke-dasharray="4 5" fill="none">
+    <path d="M100 100v307m350-307v307M275 22v488M43 392l232 116 232-116M43 392l232-116 232 116"/>
+  </g>
+  {layers.map(({y,h,face,left,right,edge},i) => (
+    <g class="layer" data-layer={2-i} style={`--offset:${[-24, -5, 24][i]}px`} transform={`translate(275 ${y})`} stroke={edge} stroke-linejoin="round">
+      <title>{copy.details[2-i]}</title>
+      <path d={`M-175 87.5L0 175v${h}l-175-87.5z`} fill={left}/>
+      <path d={`M175 87.5L0 175v${h}l175-87.5z`} fill={right}/>
+      <g transform="matrix(.92 .46 -.92 .46 0 0)">
+        <rect width="190" height="190" fill={face} stroke-width="1.5"/>
+        {i===0 && <>
+          <rect x="9" y="9" width="172" height="172" fill="none"/>
+          {[15,175].map(x=>[15,175].map(cy=><circle cx={x} cy={cy} r="3" fill="#91a6d0"/>))}
+          {Array.from({length:17},(_,j)=><path d={`M30 ${31+j*8}h130`} stroke="#8198c4" stroke-width="3"/>)}
+        </>}
+        {i===1 && <>
+          <rect x="9" y="9" width="172" height="172" stroke="#84aeff" fill="none"/>
+          {[0,90,180,270].map(a=><g transform={`rotate(${a} 95 95)`} stroke="#99beff" fill="none">
+            {[0,1,2,3,4].map(j=><path d={`M${45+j*25} 9v14l${20-j*10} 15v10`}/>)}
+          </g>)}
+          <rect x="48" y="48" width="94" height="94" rx="7" fill="#1646d6" stroke="#b2ceff" stroke-width="2"/>
+          <path d="M80 80L64 95l16 15m30-30 16 15-16 15m-10-37-10 44" fill="none" stroke="#fff" stroke-width="6"/>
+        </>}
+        {i===2 && <>
+          <path d="M0 23H190" />
+          {[10,20,30].map(cx=><circle cx={cx} cy="12" r="3" fill="var(--blue)" stroke="none"/>)}
+          <path d="M11 36h36m-36 10h21" stroke="var(--blue)" stroke-width="4"/>
+          <path d="M11 64H178M11 84H178M11 104H178M11 124H178" stroke="var(--line)"/>
+          <path d="M11 113L36 87 55 96 88 58 113 81 142 48 159 58 178 36V124H11Z" fill="var(--tint)" stroke="none"/>
+          <path d="M11 113L36 87 55 96 88 58 113 81 142 48 159 58 178 36" stroke="var(--blue)" stroke-width="4" fill="none"/>
+          {[0,1,2].map(j=><g transform={`translate(${11+j*58} 136)`}>
+            <rect width="51" height="42" rx="3" stroke="var(--line)" fill="var(--bg)"/>
+            {[10,20,30,40].map((x,k)=><path d={`M${x} 34v-${[10,23,16,26][(j+k)%4]}`} stroke="light-dark(#4372ed,#78a2ff)" stroke-width="6"/>)}
+          </g>)}
+        </>}
+      </g>
+      {i===0 && <>
+        <g transform="matrix(1 .5 0 1 -175 88)">
+          {[14,50,86].map(x=><g transform={`translate(${x} 11)`}><rect width="28" height="24" rx="2" fill="#edf3ff"/><path d="M4 5h20v12H19v4H9v-4H4z" fill="#354d7b"/></g>)}
+          {[132,144,156].map(cx=><circle cx={cx} cy="23" r="3.5" fill="#2457e6"/>)}
+        </g>
+        <g transform="matrix(1 -.5 0 1 0 175)">
+          {Array.from({length:22},(_,j)=><path d={`M${14+j*7} 10v26`} stroke="#526a97" stroke-width="3"/>)}
+        </g>
+      </>}
+      {i===1 && <g transform="matrix(1 -.5 0 1 0 175)">
+        {[16,27,38].map(cx=><circle cx={cx} cy="11" r="2.5" fill="#fff"/>)}
+      </g>}
+    </g>
+  ))}
+  {([
+    ['M386 100l39-39h107', 386,100,431,51],
+    ['M149 225l-44-44H24',149,225,25,171],
+    ['M429 369l43 43h71',429,369,459,436]
+  ] as const).map(([d,x,y,tx,ty],i)=><g class="label" data-layer={i} aria-label={`${copy.names[i]}: ${copy.details[i]}`}>
+    <rect x={tx-10} y={ty-31} width={[118,80,100][i]} height="48" rx="8" fill="transparent"/>
+    <path d={d} fill="none" stroke="var(--blue)"/>
+    <circle cx={x} cy={y} r="5" fill="#2457e6" stroke="#fff" stroke-width="2"/>
+    <text x={tx} y={ty} fill="light-dark(#244492,#bcd3ff)" font-size="16" font-weight="500" style="font-family:var(--mono);text-transform:uppercase;letter-spacing:1px">{copy.names[i]}</text>
+  </g>)}
+</svg>
+<p aria-hidden="true">
+  <span class="summary">{copy.names.join(' · ')}</span>
+  <span class="hint">{copy.hint}</span>
+  {copy.details.map((detail,i) => <span data-detail={i}>{detail}</span>)}
+</p>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('.stack-art').forEach(stack => {
+    const svg = stack.querySelector('svg')!;
+    const targets = stack.querySelectorAll<SVGGElement>('[data-layer]');
+    const details = stack.querySelectorAll<HTMLElement>('[data-detail]');
+    let selected: string | undefined;
+
+    function show(id?: string) {
+      stack.classList.toggle('exploring', id !== undefined);
+      targets.forEach(el => el.classList.toggle('highlight', el.dataset.layer === id));
+      details.forEach(el => el.classList.toggle('visible', el.dataset.detail === id));
+    }
+
+    function select(id?: string) {
+      selected = id;
+      stack.querySelectorAll<SVGGElement>('.label').forEach(label => {
+        label.setAttribute('aria-pressed', String(label.dataset.layer === selected));
+      });
+      show(selected);
+    }
+
+    svg.setAttribute('role', 'group');
+    targets.forEach(el => {
+      const id = el.dataset.layer!;
+      el.addEventListener('pointerenter', event => {
+        if (event.pointerType !== 'touch') show(id);
+      });
+      el.addEventListener('pointerleave', () => {
+        const focused = svg.querySelector<SVGGElement>('.label:focus-visible');
+        show(focused?.dataset.layer ?? selected);
+      });
+      el.addEventListener('click', () => select(selected === id ? undefined : id));
+      if (el.classList.contains('layer')) {
+        el.querySelector('title')?.remove();
+        el.setAttribute('aria-hidden', 'true');
+        return;
+      }
+      el.setAttribute('role', 'button');
+      el.setAttribute('tabindex', '0');
+      el.setAttribute('aria-pressed', 'false');
+      el.addEventListener('focus', () => show(id));
+      el.addEventListener('blur', () => show(selected));
+      el.addEventListener('keydown', event => {
+        if (event.key === 'Escape') select();
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          if (!event.repeat) select(selected === id ? undefined : id);
+        }
+      });
+    });
+    stack.classList.add('ready');
+  });
+</script>
+<style>
+  svg { width:100%; display:block }
+  .ready [data-layer] { cursor:pointer }
+  .exploring .layer:not(.highlight) { opacity:.55 }
+  .highlight.label path { stroke-width:2 }
+  .highlight.label text { fill:var(--blue); font-weight:700 }
+  .label:focus-visible { outline:none }
+  .label:focus-visible rect { stroke:var(--focus); stroke-width:3 }
+  p { display:grid; margin:0; text-align:center; color:var(--muted); font-size:14px; line-height:1.4 }
+  span { grid-area:1/1; visibility:hidden }
+  .stack-art:not(.ready) .summary, .ready:not(.exploring) .hint, .visible { visibility:visible }
+  @media (prefers-reduced-motion:no-preference) {
+    .layer { animation:spread 480ms cubic-bezier(.2,.7,.25,1); transition:opacity 160ms }
+    @keyframes spread { from { translate:0 var(--offset) } to { translate:0 0 } }
+  }
+</style>

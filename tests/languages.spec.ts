@@ -1,0 +1,94 @@
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+test('interactive stack and skill examples support a keyboard', async ({ page }) => {
+  await page.goto('/pl/');
+  const layers = page.locator('.stack-art [role=button]');
+  await expect(layers).toHaveCount(3);
+  for (const [index, layer] of (await layers.all()).entries()) {
+    await layer.press('Enter');
+    await expect(layer).toHaveAttribute('aria-pressed','true');
+    await expect(page.locator(`[data-detail="${index}"]`)).toBeVisible();
+    await layer.press('Escape');
+    await expect(layer).toHaveAttribute('aria-pressed','false');
+  }
+  const skill = page.locator('#experience summary').first();
+  await skill.press('Space');
+  await expect(page.locator('#experience details[open] p')).toBeVisible();
+});
+
+test('language switch preserves current request and remembers explicit choices', async ({ page }) => {
+  await page.goto('/work/myesp/#main');
+  const language = page.locator('#language');
+  await expect(language).toHaveAttribute('href', '/pl/work/myesp/#main');
+  await language.click();
+  await expect(page.locator('html')).toHaveAttribute('lang','pl');
+  await expect(page.locator('#esp-main')).toBeVisible();
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/pl\/$/);
+  await page.locator('[data-section=experience]').click();
+  await expect(page.locator('[data-section=experience]')).toHaveAttribute('aria-current','location');
+  await language.click();
+  await expect(page).toHaveURL(/\/#experience$/);
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('lang','en');
+});
+
+test('Polish CV, contact and case study work without scripts', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, javaScriptEnabled:false });
+  await page.goto('/pl/');
+  const pdf = '/Mateusz-Kropidlowski-CV-PL.pdf';
+  await expect(page.locator('.hero a[download]')).toHaveAttribute('href',pdf);
+  expect((await (await page.request.get(pdf)).body()).subarray(0,5).toString()).toBe('%PDF-');
+  await expect(page.locator('footer a[href^="tel:"]')).toHaveAttribute('href','tel:+48731206734');
+  await page.locator('.hero .primary').click();
+  await expect(page).toHaveURL(/\/pl\/work\/myesp\/$/);
+  for (const id of ['desktop','link','main','portal']) {
+    await page.locator(`#${id}`).click();
+    await expect(page.locator(`#esp-${id}`)).toBeVisible();
+  }
+  await page.locator('#language').click();
+  await expect(page.locator('html')).toHaveAttribute('lang','en');
+  await page.close();
+});
+
+for (const width of [320,390,541,721,801,1366]) {
+  test(`Polish navigation and layout at ${width}px`, async ({page}) => {
+    await page.setViewportSize({width,height:820});
+    for (const path of ['/pl/','/pl/work/myesp/']) {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      expect(await page.locator('.mast').evaluate(el => el.clientHeight)).toBeLessThan(90);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+  });
+}
+
+test('localized metadata and error page', async ({page}) => {
+  for (const path of ['/','/pl/','/work/myesp/','/pl/work/myesp/']) {
+    await page.goto(path);
+    const json = await page.locator('script[type="application/ld+json"]').textContent();
+    expect(JSON.parse(json!)['@type']).toBe('Person');
+    if (process.env.SITE_URL) {
+      await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href',new URL(path,process.env.SITE_URL).href);
+      await expect(page.locator('link[hreflang]')).toHaveCount(3);
+    }
+  }
+  expect((await page.goto('/missing-page/'))?.status()).toBe(404);
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex');
+});
+
+for (const colorScheme of ['dark','light'] as const) {
+  test(`automated WCAG checks: ${colorScheme}`, async ({page, browserName}) => {
+    test.skip(browserName !== 'chromium', 'Run axe once per theme in Chromium');
+    test.setTimeout(90000);
+    await page.emulateMedia({colorScheme});
+    for (const path of ['/','/pl/','/work/myesp/','/pl/work/myesp/','/404.html']) {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      const {violations} = await new AxeBuilder({page})
+        .withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+      expect.soft(violations.map(v=>[v.id,v.nodes.map(n=>n.target)]),path).toEqual([]);
+    }
+  });
+}

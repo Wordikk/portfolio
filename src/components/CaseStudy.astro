@@ -1,0 +1,109 @@
+---
+import Layout from '../Layout.astro';
+import MyEsp from './MyEsp';
+
+interface Props { lang: 'en' | 'pl' }
+const { lang } = Astro.props;
+const home = lang === 'pl' ? '/pl/' : '/';
+const copy = {
+  en: {
+    description: 'Follow a service request from a laser cutting machine to the customer’s report and explore my work on MyESP with React, .NET and Azure.',
+    back: 'Selected work',
+    intro: 'MyESP is the service platform for Eagle Lasers. Operators report problems at the machine, service teams plan visits and customers review the results online.',
+    walkthrough: 'Platform walkthrough',
+    heading: 'One request. Four applications.',
+    scenario: 'An operator spots a rough edge on three consecutive parts. Follow the request from the shop floor to the customer’s service report.',
+    architecture: 'Platform architecture',
+    question: 'Why does Desktop go through Link?',
+    constraint: 'Different machine control systems expose data in different ways. At startup, Link detects the control system and selects the right way to read the machine’s serial number, logs and controller data.',
+    tradeoff: 'Desktop calls Link’s local HTTP API instead of connecting directly to Azure. Link handles cloud sync. This keeps machine-specific code and sync logic out of the operator interface, but Desktop depends on the local service to submit a request.',
+    engineering: 'Engineering',
+    contribution: 'My contribution',
+    areas: [
+      ['Web & API', 'I worked directly with service technicians and built React and TypeScript interfaces with TanStack Query and Zustand. I implemented REST APIs with ASP.NET Core, EF Core and SQL Server.'],
+      ['Machine integration', 'I contributed to MyESP Link, a .NET 6 service running on the machine. I worked on its local HTTP API, SQLite, MQTT and integrations with the operator panel (HMI) and industrial controllers (PLCs).'],
+      ['Testing & delivery', 'I implemented recurring and one-off jobs with Hangfire, wrote unit and integration tests with NUnit and deployed MyESP to production in Azure using the team’s existing CI/CD workflows.'],
+    ],
+    more: 'More about my experience',
+  },
+  pl: {
+    description: 'Zobacz, jak zgłoszenie z wycinarki laserowej trafia do serwisu i jak pracowałem nad platformą MyESP z użyciem Reacta, .NET i Azure.',
+    back: 'Wybrane projekty',
+    intro: 'MyESP to platforma serwisowa Eagle Lasers. Operator zgłasza problem przy maszynie, zespół serwisowy planuje wizytę, a klient sprawdza jej wyniki online.',
+    walkthrough: 'Jak działa platforma',
+    heading: 'Jedno zgłoszenie. Cztery aplikacje.',
+    scenario: 'Operator zauważa nierówną krawędź na trzech kolejnych detalach. Prześledź drogę zgłoszenia od hali produkcyjnej po raport serwisowy dla klienta.',
+    architecture: 'Architektura platformy',
+    question: 'Dlaczego Desktop korzysta z usługi Link?',
+    constraint: 'Różne układy sterowania maszyną udostępniają dane na różne sposoby. Przy uruchomieniu Link rozpoznaje układ sterowania i dobiera sposób odczytu numeru seryjnego maszyny, logów i danych ze sterownika.',
+    tradeoff: 'Zamiast łączyć się bezpośrednio z Azure, Desktop wywołuje lokalne API HTTP usługi Link. To Link synchronizuje dane z chmurą. Dzięki temu aplikacja operatora nie musi obsługiwać różnych układów sterowania ani synchronizacji, ale do wysłania zgłoszenia potrzebuje działającej usługi lokalnej.',
+    engineering: 'Prace programistyczne',
+    contribution: 'Mój wkład',
+    areas: [
+      ['Aplikacje webowe i API', 'Współpracowałem bezpośrednio z serwisantami. Tworzyłem interfejsy w React i TypeScript z użyciem TanStack Query i Zustand. Implementowałem API REST w ASP.NET Core z EF Core i SQL Server.'],
+      ['Integracja z maszyną', 'Współtworzyłem MyESP Link, usługę działającą na maszynie w środowisku .NET 6. Pracowałem nad lokalnym API HTTP, obsługą SQLite i MQTT oraz integracją z panelem operatora (HMI) i sterownikami PLC.'],
+      ['Testy i wdrożenia', 'Implementowałem zadania cykliczne i jednorazowe w Hangfire. Pisałem testy jednostkowe i integracyjne w NUnit. Wdrażałem MyESP na produkcję w Azure, korzystając z istniejących procesów CI/CD zespołu.'],
+    ],
+    more: 'Więcej o moim doświadczeniu',
+  },
+}[lang];
+---
+<Layout lang={lang} title="MyESP — Mateusz Kropidłowski" description={copy.description}>
+  <div class="lead">
+    <a href={`${home}#work`}>← {copy.back}</a>
+    <h1>MyESP<span>.</span></h1>
+    <p class="intro">{copy.intro}</p>
+    <div class="meta"><span lang="en">Full-Stack Developer</span><span>EAGLE</span></div>
+  </div>
+  <section class="block">
+    <span class="tag">01 / {copy.walkthrough}</span>
+    <h2>{copy.heading}</h2>
+    <p class="intro">{copy.scenario}</p>
+    <MyEsp lang={lang} />
+  </section>
+  <section class="block architecture">
+    <div>
+      <span class="tag">02 / {copy.architecture}</span>
+      <h2>{copy.question}</h2>
+    </div>
+    <div>
+      <p class="intro">{copy.constraint}</p>
+      <p class="intro">{copy.tradeoff}</p>
+    </div>
+  </section>
+  <section class="block">
+    <span class="tag">03 / {copy.engineering}</span>
+    <h2>{copy.contribution}</h2>
+    <div class="areas">
+      {copy.areas.map(([heading, body]) => <article><h3>{heading}</h3><p>{body}</p></article>)}
+    </div>
+    <a class="btn" href={`${home}#experience`}>{copy.more} →</a>
+  </section>
+</Layout>
+<script>
+  // CSS :target chooses the panel; only the accessible current step needs JS.
+  const steps = Array.from(document.querySelectorAll<HTMLAnchorElement>('.esp-nav a'));
+  function markStep() {
+    const current = steps.find(step => step.hash === location.hash) ?? steps[0];
+    for (const step of steps) {
+      if (step === current) step.setAttribute('aria-current', 'step');
+      else step.removeAttribute('aria-current');
+    }
+  }
+  markStep();
+  window.addEventListener('hashchange', markStep);
+</script>
+<style>
+  .lead { padding:clamp(32px,4vw,48px) 0 clamp(40px,5vw,64px) }
+  .lead a,.lead h1 span { color:var(--blue) }
+  .lead a:hover { text-decoration:underline }
+  .intro { max-width:66ch; margin-bottom:30px }
+  .block :global(.esp-flow) { padding:clamp(12px,2vw,28px); border:1px solid var(--line); border-radius:16px; background:var(--surface) }
+  .architecture p { margin-bottom:0 }
+  .architecture p+p { margin-top:1em }
+  @media (min-width: 54rem) {
+    .architecture { display:grid; grid-template-columns:2fr 3fr; gap:6% }
+  }
+  .areas { display:grid; gap:32px; grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr)); margin:38px 0 }
+  article p { margin-top:16px; color:var(--muted); font-size:clamp(16px,1.32vw,18px); text-wrap:pretty }
+</style>

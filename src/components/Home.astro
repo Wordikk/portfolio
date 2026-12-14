@@ -1,0 +1,224 @@
+---
+import Layout from '../Layout.astro';
+import StackArt from './StackArt.astro';
+
+interface Props { lang: 'en' | 'pl' }
+const { lang } = Astro.props;
+const pl = lang === 'pl';
+const project = pl ? '/pl/work/myesp/' : '/work/myesp/';
+const cv = pl ? '/Mateusz-Kropidlowski-CV-PL.pdf' : '/Mateusz-Kropidlowski-CV.pdf';
+const role = pl ? 'Programista Full Stack .NET' : 'Full-Stack .NET Developer';
+const description = pl
+  ? 'Tworzę oprogramowanie dla przemysłu, od usług .NET na maszynach po aplikacje React i API w Azure. Poznaj projekt MyESP.'
+  : 'I build software for industrial teams, from machine-side .NET services to React web apps and Azure APIs. Explore my work on MyESP.';
+const steps = pl
+  ? ['Przyjęto zgłoszenie', 'Przydzielono serwisanta', 'Zaplanowano wizytę']
+  : ['Request submitted', 'Technician assigned', 'Visit scheduled'];
+const skills = [
+  {
+    area: pl ? 'Interfejsy webowe' : 'Web interfaces',
+    tools: 'React, TypeScript, TanStack Query, Zustand, MUI',
+    icon: 'M4 3h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM2 8h20M6 5.5h.1m2.9 0h.1M9 12l-3 2.5L9 17m6-5 3 2.5-3 2.5',
+    example: pl
+      ? 'W MyESP budowałem widoki w React i TypeScript. Do pobierania danych z API używałem TanStack Query, a do zarządzania stanem aplikacji – Zustand.'
+      : 'I built MyESP screens in React and TypeScript, using TanStack Query for API data and Zustand for application state.',
+  },
+  {
+    area: pl ? 'API i dane' : 'APIs & data',
+    tools: 'C#, ASP.NET Core, EF Core, LINQ, SQL Server',
+    icon: 'M20 6a8 3.5 0 1 1-16 0 8 3.5 0 1 1 16 0ZM4 6v12a8 3.5 0 0 0 16 0V6M4 12a8 3.5 0 0 0 16 0',
+    example: pl
+      ? 'Tworzyłem REST API w ASP.NET Core. Do pracy z danymi w SQL Server używałem Entity Framework Core i zapytań LINQ.'
+      : 'I built REST APIs in ASP.NET Core and used Entity Framework Core and LINQ to query SQL Server.',
+  },
+  {
+    area: pl ? 'Oprogramowanie maszyn' : 'Machine software',
+    tools: 'WPF, WinUI, MVVM, SQLite, MQTT, HMI/PLC',
+    icon: 'M3 3h18v13H3zM8 21h8m-6-5v5m4-5v5M6 10h3l2-4 3 7 2-3h2',
+    example: pl
+      ? 'Pracowałem nad MyESP Link, w tym nad usługami .NET 6 działającymi na maszynie, lokalnym API HTTP i integracjami z HMI i PLC.'
+      : 'I contributed to MyESP Link, working on .NET 6 services running on the machine, a local HTTP API and HMI/PLC integrations.',
+  },
+  {
+    area: pl ? 'Wdrożenia i testy' : 'Delivery & testing',
+    tools: 'Azure, Docker, Hangfire, NUnit, Git, CI/CD',
+    icon: 'M7 19a5 5 0 0 1-.8-9.94A6.5 6.5 0 0 1 18.94 10 4.5 4.5 0 0 1 18 19ZM9 13l2 2 4-5',
+    example: pl
+      ? 'W Hangfire definiowałem zadania cykliczne i jednorazowe. Pisałem testy jednostkowe i integracyjne w NUnit oraz wdrażałem MyESP na produkcję w Azure.'
+      : 'I scheduled recurring and one-off jobs with Hangfire, wrote unit and integration tests in NUnit and deployed MyESP to production on Azure.',
+  },
+];
+const qualifications = [
+  {
+    heading: pl ? 'Wykształcenie' : 'Education',
+    entries: [
+      ['2019–2023', pl ? 'Informatyka, inżynier' : 'B.Eng. in Computer Science', pl ? 'Wyższa Szkoła Bankowa w Gdańsku' : 'WSB University in Gdańsk'],
+      ['2014–2019', pl ? 'Technik informatyk' : 'IT Technician', pl ? 'Technikum informatyczne w Wałczu' : 'IT Secondary School in Wałcz'],
+    ],
+  },
+  {
+    heading: pl ? 'Certyfikaty i dyplomy' : 'Certifications',
+    entries: [
+      ['2020', 'MTA 98-375: HTML5 Development Fundamentals'],
+      ['2019', pl ? 'Dyplom technika informatyka' : 'IT Technician Diploma'],
+    ],
+  },
+];
+---
+<Layout lang={lang} title={`Mateusz Kropidłowski — ${role}`} description={description}>
+  <section class="hero">
+    <div>
+      <span class="tag"><span class="who">Mateusz Kropidłowski</span>{role}</span>
+      <h1>{pl ? <>Od maszyn<br/>przemysłowych<br/><span>do chmury.</span></> : <>From industrial<br/>machines to<br/><span>the cloud.</span></>}</h1>
+      <p class="intro">{pl
+        ? 'Tworzę oprogramowanie dla przemysłu – od usług .NET działających na maszynach po aplikacje w React dla serwisantów.'
+        : 'I build software for industrial teams, from .NET services running on machines to React applications used by service technicians.'}</p>
+      <div class="actions">
+        <a class="btn primary" href={project}>{pl ? 'Poznaj MyESP' : 'Explore MyESP'} <span aria-hidden="true">→</span></a>
+        <a class="btn" href={cv} download>{pl ? 'Pobierz CV' : 'Download CV'}
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 2v11m-5-5 5 5 5-5M3 13v4h14v-4"/></svg>
+        </a>
+      </div>
+      <div class="meta"><span>{pl ? '4+ lata' : '4+ years'}</span><span>{pl ? 'Słupsk, Polska' : 'Słupsk, Poland'}</span><span>{pl ? 'Angielski C1' : 'English C1'}</span></div>
+    </div>
+    <div class="art"><StackArt lang={lang}/></div>
+  </section>
+  <section id="work" class="block">
+    <span class="tag">01 / {pl ? 'Wybrany projekt' : 'Selected work'}</span>
+    <article>
+      <div>
+        <h2>MyESP</h2>
+        <h3>{pl ? 'Platforma do obsługi serwisu maszyn' : 'Industrial service platform'}</h3>
+        <p class="intro">{pl
+          ? 'Jak zgłoszenie z wycinarki laserowej trafia do serwisanta, a informacja o postępach wraca do klienta.'
+          : 'How a service request travels from a laser cutting machine to a technician and back to the customer.'}</p>
+        <a class="btn primary" href={project}>{pl ? 'Zobacz opis projektu' : 'Read case study'} <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="blueprint" aria-hidden="true">
+        <div class="panel">
+          <div class="bar"><b>MyESP</b><span>{pl ? 'Zgłoszenia serwisowe' : 'Service requests'}</span></div>
+          <div class="ticket"><small>SR-042 · Demo</small><strong>{pl ? 'Jakość cięcia' : 'Cut quality'}</strong>
+          {steps.map(step => <div class="step">{step}</div>)}</div>
+        </div>
+      </div>
+    </article>
+  </section>
+  <section id="experience" class="block details">
+    <div>
+      <span class="tag">02 / {pl ? 'Doświadczenie' : 'Experience'}</span>
+      <h2>{pl ? <>Praca<br/>w EAGLE</> : <>Engineering<br/>at EAGLE</>}</h2>
+      <span class="meta">{pl ? 'Czerwiec 2022 — obecnie' : 'June 2022 — Present'}</span>
+    </div>
+    <div>
+      <h3>{pl ? 'Inżynier oprogramowania' : 'Software Engineer'}</h3>
+      <p>{pl
+        ? 'Zaczynałem od aplikacji Windows do wycinarek laserowych. Najpierw pracowałem w C# i WPF, a później także z WinUI i wzorcem MVVM.'
+        : 'I started with Windows applications for laser cutting machines, working with C# and WPF, and later with WinUI and MVVM.'}</p>
+      <p>{pl
+        ? 'Przy tworzeniu MyESP współpracowałem bezpośrednio z serwisantami. Budowałem interfejsy w React i REST API, pisałem testy oraz wdrażałem platformę w Azure.'
+        : 'On MyESP, I worked directly with service technicians. I built React interfaces and REST APIs, wrote unit and integration tests, and deployed the platform to Azure.'}</p>
+      <h3 class="skills">{pl ? 'Umiejętności w praktyce' : 'Skills in practice'}</h3>
+      {skills.map(({area, tools, icon, example}) => (
+        <details>
+          <summary>
+            <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d={icon}/></svg>
+            <span>{area}<span class="tools">{tools}</span></span>
+            <svg aria-hidden="true" class="chevron" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m4 7 5 5 5-5"/></svg>
+          </summary>
+          <p>{example}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+  <section id="about" class="block details">
+    <div>
+      <span class="tag">03 / {pl ? 'O mnie' : 'About me'}</span>
+      <h2>{pl ? 'Mieszkam w Słupsku' : 'Based in Słupsk, Poland'}</h2>
+    </div>
+    <div>
+      <h3>{pl ? 'Jak pracuję' : 'How I work'}</h3>
+      <p>{pl
+        ? 'W EAGLE poznaję pracę serwisantów z dwóch perspektyw. Rozmawiam z nimi bezpośrednio i pracuję nad oprogramowaniem po obu stronach zgłoszenia: na maszynie i w aplikacji serwisowej.'
+        : 'At EAGLE, I get to see both sides of a service request. I talk directly with technicians and work on the software that runs on the machine as well as the web app they use.'}</p>
+      <p>{pl
+        ? 'W zespole korzystam z Gita, zgłaszam zmiany do przeglądu i sprawdzam kod innych osób. W codziennej pracy używam też edytora Cursor i agentów AI.'
+        : 'I use Git and pull requests to share changes with my team and review code. I also use Cursor and AI coding agents in my day-to-day work.'}</p>
+      <p>{pl
+        ? 'Moim ojczystym językiem jest polski. Znam angielski na poziomie C1 i podstawy niemieckiego. Po pracy śledzę Formułę 1, piłkę nożną i esport. Interesuję się też analizą danych.'
+        : 'Polish is my native language. I speak English at C1 level and know basic German. Outside work, I follow Formula 1, football and esports, and enjoy digging into data.'}</p>
+      {qualifications.map(({heading, entries}) => (
+        <div class="credentials">
+          <h3>{heading}</h3>
+          <dl>
+            {entries.map(([date, title, school]) => (
+              <div><dt>{date}</dt><dd>{title}{school && <span>{school}</span>}</dd></div>
+            ))}
+          </dl>
+        </div>
+      ))}
+    </div>
+  </section>
+</Layout>
+<style>
+  .hero,article,.details { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; gap:4% }
+  .hero { padding:clamp(36px,5.2vw,78px) 0 }
+  .hero h1 span { color:var(--blue) }
+  .who { display:none }
+  article { margin-top:26px; gap:0; background:var(--surface); border:1px solid var(--line); border-radius:16px; overflow:hidden }
+  article>div:first-child { padding:clamp(24px,4vw,52px) }
+  article h2 { margin:0 0 10px }
+  article h3 { font-size:clamp(19px,1.7vw,23px); letter-spacing:-.02em }
+  article p { margin:18px 0 26px }
+  .blueprint { align-self:stretch; display:grid; place-items:center; background-color:light-dark(#204ede,#173778); background-image:linear-gradient(#ffffff15 1px,transparent 1px),linear-gradient(90deg,#ffffff15 1px,transparent 1px); background-size:28px 28px; padding:44px 0 }
+  .panel { background:var(--surface); border-radius:10px; width:min(78%,380px); transform:rotate(-4deg); box-shadow:12px 14px 0 #03133846 }
+  .bar,.step { display:flex; gap:20px; align-items:center; font-size:14px }
+  .bar { border-bottom:1px solid var(--line); padding:12px 20px }
+  .ticket { padding:20px }
+  .ticket small,.bar b { color:var(--blue); font-family:var(--mono) }
+  strong { display:block; font-size:20px; margin:6px 0 14px }
+  .step { gap:10px; padding:4px 0 }
+  .step:before { content:''; width:8px; height:8px; border-radius:50%; background:var(--blue) }
+  .details { grid-template-columns:2fr 3fr; align-items:start }
+  .details p { color:var(--muted); margin:14px 0 0; font-size:clamp(16px,1.32vw,18px); text-wrap:pretty }
+  .skills,.credentials { margin:32px 0 14px }
+  details { border-top:1px solid var(--line) }
+  summary { display:grid; grid-template-columns:26px 1fr 18px; align-items:center; gap:14px; padding:16px 10px; font-weight:600; cursor:pointer; list-style:none }
+  summary::-webkit-details-marker { display:none }
+  summary svg,details[open] summary { color:var(--blue) }
+  .tools,dd span { display:block; color:var(--muted); font-weight:400 }
+  .tools { font-size:15px; margin-top:2px }
+  details[open] .chevron { transform:rotate(180deg) }
+  details[open],summary:focus-visible { background:var(--tint) }
+  details p { margin:0; padding:0 26px 18px 50px }
+  dl { margin:14px 0 0 }
+  dl div { padding:14px 0; display:grid; grid-template-columns:6rem 1fr; gap:4px 16px; border-top:1px solid var(--line) }
+  dt { font:500 14px/1.8 var(--mono); color:var(--blue) }
+  dd { font-weight:500; margin:0 }
+  @media(hover:hover) {
+    summary:hover { background:var(--tint); color:var(--blue) }
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    summary { transition:background-color .18s,color .18s }
+    .chevron { transition:transform .18s }
+  }
+  @media(max-width:800px) {
+    .hero,article,.details { grid-template-columns:minmax(0,1fr); gap:28px }
+    .hero h1 { font-size:clamp(38px,11.6vw,68px); margin:18px 0 }
+    .art { width:min(100%,460px); margin:auto }
+    article { gap:0 }
+    .panel { transform:rotate(-1.5deg); width:min(86%,380px) }
+    .blueprint { padding:32px 0 }
+    .details h2 { margin-bottom:12px }
+  }
+  @media(max-width:540px) {
+    dl div { grid-template-columns:1fr; padding:12px 0 }
+    summary { gap:10px; padding-inline:6px }
+    details p { padding-inline:12px }
+    .bar { gap:10px; padding:12px 14px }
+    .ticket { padding:14px }
+  }
+  @media(max-width:720px) {
+    .hero .tag { display:block; font-size:12px }
+    .who { display:block; font:600 18px 'IBM Plex Sans',sans-serif; color:var(--ink); letter-spacing:-.02em; text-transform:none; margin-bottom:6px }
+  }
+</style>

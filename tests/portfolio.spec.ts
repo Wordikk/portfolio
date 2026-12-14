@@ -1,0 +1,99 @@
+import { expect, test } from '@playwright/test';
+
+test('home links to case study, experience and CV', async ({ page }) => {
+  await page.goto('/');
+  const cv = await page.request.get('/Mateusz-Kropidlowski-CV.pdf');
+  expect(cv.status()).toBe(200);
+  expect((await cv.body()).subarray(0,5).toString()).toBe('%PDF-');
+  const download = page.waitForEvent('download');
+  await page.getByText('Download CV').click();
+  expect((await download).suggestedFilename()).toBe('Mateusz-Kropidlowski-CV.pdf');
+  expect(await (await download).failure()).toBeNull();
+  await page.getByText('Explore MyESP').click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('MyESP');
+  await page.getByText('More about my experience').click();
+  await expect(page.locator('#experience')).toBeInViewport();
+  await page.getByRole('link', { name: 'Contact' }).click();
+  await expect(page.locator('a[href^="mailto:"]')).toBeInViewport();
+});
+
+const backgrounds = { light: 'rgb(248, 250, 255)', dark: 'rgb(11, 18, 32)' };
+
+test('system changes apply until a keyboard choice overrides them across pages', async ({ page }) => {
+  await page.emulateMedia({colorScheme:'light'});
+  await page.goto('/');
+  const toggle = page.getByRole('button', {name:'Dark mode'});
+  const root = page.locator('html');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await page.emulateMedia({colorScheme:'dark'});
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await toggle.press('Space');
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveCSS('outline-style', 'solid');
+  await page.reload();
+  await expect(root).toHaveCSS('background-color', backgrounds.light);
+  await page.getByText('Explore MyESP').click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(root).toHaveCSS('background-color', backgrounds.light);
+  await toggle.press('Enter');
+  await page.emulateMedia({colorScheme:'light'});
+  await page.goto('/');
+  await expect(root).toHaveCSS('background-color', backgrounds.dark);
+});
+
+for (const colorScheme of ['light','dark'] as const) {
+  for (const width of [320, 390, 801, 1366]) {
+  test(`${colorScheme} layout at ${width}px`, async ({ page }) => {
+    await page.emulateMedia({colorScheme});
+    await page.setViewportSize({ width, height: 820 });
+    for (const path of ['/', '/work/myesp/']) {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      await expect(page.locator('html')).toHaveCSS('background-color', backgrounds[colorScheme]);
+      expect(await page.locator('.mast').evaluate(el => el.clientHeight)).toBeLessThan(90);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      if (path === '/') {
+        expect(await page.locator('.hero .actions').evaluate(el => el.clientHeight)).toBeLessThan(65);
+        await expect(page.getByText('Mateusz Kropidłowski', {exact:true}).filter({visible:true})).toHaveCount(1);
+        expect(await page.locator('.panel').evaluate(el => {
+          const box = el.getBoundingClientRect();
+          const parent = el.parentElement!.getBoundingClientRect();
+          return box.left >= parent.left && box.right <= parent.right;
+        })).toBeTruthy();
+      }
+    }
+  });
+  }
+}
+
+for (const reducedMotion of ['reduce','no-preference'] as const) {
+  test(`animation durations: ${reducedMotion}`, async ({ page }) => {
+    await page.emulateMedia({reducedMotion});
+    await page.goto('/');
+    await expect(page.locator('.layer')).toHaveCount(3);
+    await expect(page.locator('.layer').first()).toHaveCSS('animation-duration', reducedMotion === 'reduce' ? '0s' : '0.48s');
+    await page.goto('/work/myesp/');
+    await page.locator('#link').click();
+    await expect(page.locator('#esp-link')).toHaveCSS('animation-duration', reducedMotion === 'reduce' ? '0s' : '0.18s');
+  });
+}
+
+for (const javaScriptEnabled of [true, false]) {
+  test(`MyESP keyboard navigation, JS: ${javaScriptEnabled}`, async ({ browser, baseURL }) => {
+    const page = await browser.newPage({ javaScriptEnabled, baseURL, colorScheme:'dark', reducedMotion: 'reduce', viewport: { width: 320, height: 800 } });
+    await page.goto('/work/myesp/#portal');
+    await expect(page.locator('html')).toHaveCSS('background-color', backgrounds.dark);
+    await expect(page.locator('#theme')).toBeVisible({visible:javaScriptEnabled});
+    await expect(page.locator('#esp-portal')).toBeVisible();
+    for (const id of ['desktop', 'link', 'main', 'portal']) {
+      await page.locator(`#${id}`).press('Enter');
+      await expect(page.locator(`#esp-${id}`)).toBeVisible();
+      await expect(page.locator('.esp-panel:visible')).toHaveCount(1);
+      if (javaScriptEnabled) await expect(page.locator(`#${id}`)).toHaveAttribute('aria-current','step');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    }
+    await page.goBack();
+    await expect(page.locator('#esp-main')).toBeVisible();
+    await page.close();
+  });
+}

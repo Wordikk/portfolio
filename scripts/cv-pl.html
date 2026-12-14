@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<title>Mateusz Kropidłowski — Full-Stack .NET Developer</title>
+<style>
+  @page { size: A4; margin: 0 }
+  * { box-sizing: border-box }
+  body {
+    margin: auto; width: 210mm; padding: 14mm 16mm;
+    color: #293d51; font: 10.5pt/1.36 Arial, sans-serif;
+    -webkit-print-color-adjust: exact;
+  }
+  header { border-top: 4px solid #087269; padding-top: 4mm }
+  h1, h3, strong, dt { color: #12293f }
+  h1 { font-size: 28pt; line-height: 1.15; letter-spacing: -1px; margin: 0 }
+  .role { font-size: 14pt; font-weight: bold; color: #087269; margin: 1mm 0 3mm }
+  address, .row { display: flex; justify-content: space-between; align-items: baseline }
+  address { font: 10pt Arial, sans-serif }
+  a { color: #07675f; text-underline-offset: 2px }
+  h2 {
+    display: flex; align-items: center; gap: 3mm; margin: 5.2mm 0 2mm;
+    font-size: 10pt; text-transform: uppercase; color: #087269; letter-spacing: .5px;
+  }
+  h2::after { content: ""; flex: 1; border-top: 1px solid #b9cece }
+  h3 { font-size: 12pt; margin: 0 }
+  p, dl, dd { margin: 0 }
+  .date, .location { color: #506477; font-size: 10pt }
+  h4 { color: #12293f; margin: 3mm 0 1mm; font-size: 10.8pt }
+  ul { margin: 0; padding-left: 5mm }
+  li { margin: 1mm 0; padding-left: 1mm }
+  li::marker { color: #087269 }
+  dl { display: grid; grid-template-columns: 35mm auto; row-gap: 1mm }
+  dt { font-weight: bold }
+  .row + .row { margin-top: 1.2mm }
+</style>
+<header>
+  <h1>Mateusz Kropidłowski</h1>
+  <p class="role">Full-Stack .NET Developer</p>
+  <address>
+    <span>Słupsk, Polska</span>
+    <a href="mailto:mateusz.kropidlowski99@gmail.com">mateusz.kropidlowski99@gmail.com</a>
+    <a href="https://github.com/Wordikk">GitHub / Wordikk</a>
+    <a href="https://www.linkedin.com/in/mateusz-kropid%C5%82owski-976a8823a/">LinkedIn</a>
+  </address>
+</header>
+<h2>Profil zawodowy</h2>
+<p>Od ponad 4 lat tworzę aplikacje webowe i desktopowe dla przemysłu i biznesu. Wspólnie z serwisantami rozwijam oprogramowanie, które łączy wycinarki laserowe z chmurą. Pracuję nad usługami .NET na maszynach, API w ASP.NET Core i interfejsami w React.</p>
+<h2>Doświadczenie zawodowe</h2>
+<div class="row">
+  <h3>Software Engineer · EAGLE sp. z o.o.</h3>
+  <span class="date">06.2022 – obecnie</span>
+</div>
+<p class="location">Wałcz, Polska</p>
+<h4>MyESP — platforma serwisowa Eagle Lasers</h4>
+<ul>
+  <li>Tworzyłem interfejsy w React i TypeScript z wykorzystaniem MUI, Zustand i TanStack Query.</li>
+  <li>Rozwijałem REST API w C# i ASP.NET Core dla mikroserwisów w Azure. Do pracy z danymi w SQL Server używałem Entity Framework Core i LINQ.</li>
+  <li>Współtworzyłem MyESP Link — zestaw usług .NET 6 działających na maszynach. Pracowałem nad lokalnym API HTTP, zapisem danych w SQLite, komunikacją MQTT oraz integracją z panelami HMI i sterownikami PLC.</li>
+  <li>W Hangfire implementowałem zadania cykliczne i jednorazowe (fire-and-forget). Pisałem testy jednostkowe i integracyjne w NUnit.</li>
+  <li>Wdrożyłem MyESP w środowisku produkcyjnym Microsoft Azure. Przeglądałem zmiany w kodzie zgłaszane w pull requestach i korzystałem z istniejących procesów CI/CD.</li>
+</ul>
+<h4>Aplikacje desktopowe do wycinarek laserowych</h4>
+<p>Rozwijałem i utrzymywałem aplikacje w C# z wykorzystaniem .NET Framework i WPF. Później pracowałem także z WinUI i wzorcem MVVM.</p>
+<h2>Umiejętności techniczne</h2>
+<dl>
+  <dt>Backend</dt><dd>C#, .NET 6/8, ASP.NET Core Web API, EF Core, LINQ, Hangfire, async/await</dd>
+  <dt>Frontend</dt><dd>React, TypeScript, JavaScript, TanStack Query, Zustand, MUI, HTML5, CSS, Sass</dd>
+  <dt>Desktop</dt><dd>WPF, WinUI, MVVM, .NET Framework, usługi .NET działające w tle</dd>
+  <dt>Chmura i CI/CD</dt><dd>Azure, mikroserwisy, bramy API, Docker, Git, GitLab, OneDev, CI/CD</dd>
+  <dt>Dane i API</dt><dd>SQL Server, SQLite, MySQL, Oracle, REST, HTTP, MQTT, JWT, OAuth</dd>
+  <dt>Testy i narzędzia</dt><dd>NUnit, testy jednostkowe i integracyjne, Visual Studio, Cursor, agenci AI, Figma</dd>
+</dl>
+<h2>Wykształcenie i certyfikaty</h2>
+<div class="row"><span><strong>Informatyka, studia inżynierskie</strong> · Wyższa Szkoła Bankowa w Gdańsku</span><span class="date">2019 – 2023</span></div>
+<div class="row"><span><strong>Technik informatyk</strong> · Technikum informatyczne w Wałczu</span><span class="date">2014 – 2019</span></div>
+<div class="row"><span><strong>MTA 98-375</strong> · HTML5 Development Fundamentals</span><span class="date">2020</span></div>
+<h2>Języki</h2>
+<p>Polski (ojczysty) &nbsp; · &nbsp; Angielski (C1, zaawansowany) &nbsp; · &nbsp; Niemiecki (podstawowy)</p>
+</html>
