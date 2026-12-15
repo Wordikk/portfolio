@@ -55,11 +55,15 @@ for (const colorScheme of ['light','dark'] as const) {
       if (path === '/') {
         expect(await page.locator('.hero .actions').evaluate(el => el.clientHeight)).toBeLessThan(65);
         await expect(page.getByText('Mateusz Kropidłowski', {exact:true}).filter({visible:true})).toHaveCount(1);
-        expect(await page.locator('.panel').evaluate(el => {
-          const box = el.getBoundingClientRect();
-          const parent = el.parentElement!.getBoundingClientRect();
-          return box.left >= parent.left && box.right <= parent.right;
-        })).toBeTruthy();
+        const panels = page.locator('.panel');
+        await expect(panels).toHaveCount(2);
+        for (const panel of await panels.all()) {
+          expect(await panel.evaluate(el => {
+            const box = el.getBoundingClientRect();
+            const parent = el.parentElement!.getBoundingClientRect();
+            return box.left >= parent.left && box.right <= parent.right;
+          })).toBeTruthy();
+        }
       }
     }
   });
