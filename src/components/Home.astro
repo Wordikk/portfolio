@@ -6,6 +6,8 @@ interface Props { lang: 'en' | 'pl' }
 const { lang } = Astro.props;
 const pl = lang === 'pl';
 const project = pl ? '/pl/work/myesp/' : '/work/myesp/';
+const raceDemo = 'https://race.mateuszkropidlowski.dev/';
+const raceCode = 'https://github.com/Wordikk/race-pace';
 const cv = pl ? '/Mateusz-Kropidlowski-CV-PL.pdf' : '/Mateusz-Kropidlowski-CV.pdf';
 const role = pl ? 'Programista Full Stack .NET' : 'Full-Stack .NET Developer';
 const description = pl
@@ -102,6 +104,31 @@ const qualifications = [
         </div>
       </div>
     </article>
+    <article class="race">
+      <div>
+        <h2>Race Pace</h2>
+        <h3>{pl ? 'Porównanie tempa kierowców w wyścigu' : 'Driver pace comparison in one race'}</h3>
+        <p class="intro">{pl
+          ? 'Dashboard React i API ASP.NET Core: mediana tempa, strategia opon i postoje. Publiczne demo używa symulowanych czasów i strategii, nie wyników wyścigu.'
+          : 'React dashboard and ASP.NET Core API for median pace, tyre stints and pit stops. The public demo uses simulated timings and strategies, not race results.'}</p>
+        <div class="actions">
+          <a class="btn primary" href={raceDemo} rel="noopener noreferrer">{pl ? 'Otwórz demo' : 'Open live demo'} <span aria-hidden="true">→</span></a>
+          <a class="btn" href={raceCode} rel="noopener noreferrer">{pl ? 'Kod źródłowy' : 'Source code'}
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 17l-4-4 4-4M13 7l4 4-4 4M5 13h10"/></svg>
+          </a>
+        </div>
+      </div>
+      <div class="blueprint race-blueprint" aria-hidden="true">
+        <div class="panel">
+          <div class="bar"><b>MONZA</b><span>LEC vs PIA · synthetic</span></div>
+          <div class="ticket"><small>46 / 53 laps</small><strong>Δ −2.5 ms</strong>
+            <div class="step">{pl ? 'Mediana tempa' : 'Median pace'}</div>
+            <div class="step">{pl ? 'Strategia opon' : 'Tyre strategy'}</div>
+            <div class="step">{pl ? 'Udostępnialny link' : 'Shareable link'}</div>
+          </div>
+        </div>
+      </div>
+    </article>
   </section>
   <section id="experience" class="block details">
     <div>
@@ -165,6 +192,9 @@ const qualifications = [
   .hero h1 span { color:var(--blue) }
   .who { display:none }
   article { margin-top:26px; gap:0; background:var(--surface); border:1px solid var(--line); border-radius:16px; overflow:hidden }
+  article.race .blueprint { background-color:light-dark(#12151b,#0b0d11) }
+  article.race .bar b,article.race .ticket small { color:light-dark(#5d8f2f,#c0fa54) }
+  article .actions { display:flex; flex-wrap:wrap; gap:12px; margin:0 }
   article>div:first-child { padding:clamp(24px,4vw,52px) }
   article h2 { margin:0 0 10px }
   article h3 { font-size:clamp(19px,1.7vw,23px); letter-spacing:-.02em }
