@@ -10,8 +10,10 @@ import {
   formatDay,
   formatPercent,
   machineById,
+  missingNote,
   requests,
   scopeDays,
+  storyRequest,
   summarize,
   dayPercent,
 } from './myEspDemo'
@@ -73,12 +75,7 @@ function updateAvailability(root: HTMLElement, lang: Lang) {
   const chart = root.querySelector('.esp-chart')
 
   if (percent) percent.textContent = formatPercent(summary.percent, lang)
-  if (note) {
-    const missing = summary.missing
-    note.textContent = missing
-      ? (lang === 'pl' ? `${missing} dni bez pomiaru w tym okresie.` : `${missing} days without measurement in this period.`)
-      : (lang === 'pl' ? 'Wszystkie dni mają pomiar dostępności.' : 'Every day has an availability reading.')
-  }
+  if (note) note.textContent = missingNote(summary.missing, lang)
   if (status) {
     status.textContent = lang === 'pl'
       ? `Wykres zaktualizowany: ${formatPercent(summary.percent, lang)} dostępności za ${range} dni.`
@@ -134,15 +131,15 @@ function updatePortalChrome(root: HTMLElement, lang: Lang) {
   const label = root.querySelector('[data-esp-machine-label]')
   if (label && machine) label.textContent = machine.name
 
-  const report = root.querySelector<HTMLDetailsElement>('[data-esp-report-details]')
+  const story = root.querySelector<HTMLElement>('[data-esp-story]')
   const empty = root.querySelector<HTMLElement>('[data-esp-report-empty]')
-  const hasStory = machineId === 'l02'
-  if (report) report.hidden = !hasStory
+  const hasStory = machineId === storyRequest.machineId
+  if (story) story.hidden = !hasStory
   if (empty) {
     empty.hidden = hasStory
     empty.textContent = lang === 'pl'
-      ? 'Ta maszyna nie ma raportu w tym przykładzie.'
-      : 'This machine has no report in the example.'
+      ? 'W tym przykładzie ta maszyna nie ma zgłoszenia ani raportu do pokazania.'
+      : 'This example has no request or report to show for this machine.'
   }
 }
 

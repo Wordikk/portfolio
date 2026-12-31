@@ -113,10 +113,10 @@ const sections = [
         <span class="tag">{contact}</span>
         <h2>{pl ? 'Porozmawiajmy.' : 'Get in touch.'}</h2>
         <div class="contact-links">
-          <a href={`mailto:${email}`}>
+          <!--email_off--><a href={`mailto:${email}`}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg>
             {email} <span aria-hidden="true">↗</span>
-          </a>
+          </a><!--/email_off-->
           <a href="tel:+48731206734">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M11 18h2"/></svg>
             +48 731 206 734 <span aria-hidden="true">↗</span>

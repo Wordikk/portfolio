@@ -1,5 +1,34 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { constants, inflateSync } from 'node:zlib';
+
+// The PDFs have no language tag. Their Unicode maps list every character used, and only Polish text needs "ę" (U+0119).
+const hasPolishText = (pdf: Buffer) =>
+  [...pdf.toString('latin1').matchAll(/stream\r?\n/g)].some(match => {
+    try {
+      const start = match.index + match[0].length;
+      const stream = inflateSync(pdf.subarray(start), { finishFlush: constants.Z_SYNC_FLUSH }).toString('latin1');
+      return stream.includes('begincmap') && stream.includes('<0119>');
+    } catch {
+      return false;
+    }
+  });
+
+for (const [path, polish] of [['/', false], ['/pl/', true]] as const) {
+  test(`${path} offers a CV in the page language`, async ({ page }) => {
+    await page.goto(path);
+    for (const link of await page.locator('a[download]').all()) {
+      const response = await page.request.get((await link.getAttribute('href'))!);
+      expect(response.headers()['content-type']).toContain('application/pdf');
+      expect(hasPolishText(await response.body())).toBe(polish);
+    }
+  });
+
+  test(`${path} keeps the email address readable behind Cloudflare`, async ({ request }) => {
+    const html = await (await request.get(path)).text();
+    expect(html).toMatch(/<!--email_off-->\s*<a href="mailto:[^"]+"[\s\S]+?<\/a>\s*<!--\/email_off-->/);
+  });
+}
 
 test('interactive stack and skill examples support a keyboard', async ({ page }) => {
   await page.goto('/pl/');
@@ -65,7 +94,7 @@ test('English case study walkthrough works without scripts', async ({ browser, b
   await expect(page.locator('.esp-demo-main fieldset.esp-filters').first()).toBeHidden();
   await expect(page.locator('.esp-demo-main fieldset.esp-filters').nth(1)).toBeHidden();
   await expect(page.locator('.esp-demo-main .esp-preset')).toContainText('North · 30 days · 89.2%');
-  await expect(page.locator('.esp-demo-main [data-esp-request-list] details:visible')).toHaveCount(2);
+  await expect(page.locator('.esp-demo-main [data-esp-request-list] details:visible')).toHaveCount(3);
   await expect(page.locator('.esp-demo-main [data-request-id="SR-051"]')).toBeHidden();
   await page.locator('#portal').click();
   await expect(page.locator('.esp-demo-portal fieldset.esp-filters').first()).toBeHidden();

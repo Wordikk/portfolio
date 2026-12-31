@@ -102,6 +102,31 @@ for (const javaScriptEnabled of [true, false]) {
   });
 }
 
+for (const [prefix, copy] of [
+  ['', { before: 'Before the SR-042 visit', after: 'After the SR-042 visit', repair: 'Nozzle replaced', report: 'nozzle replaced', oneDay: '1 day without measurement in this period.' }],
+  ['/pl', { before: 'Stan przed wizytą SR-042', after: 'Stan po wizycie SR-042', repair: 'Wymieniono dyszę', report: 'wymieniono dyszę', oneDay: '1 dzień bez pomiaru w tym okresie.' }],
+] as const) {
+  test(`SR-042 tells one story in Main and Portal: ${prefix || '/en'}`, async ({ page }) => {
+    await page.goto(`${prefix}/work/myesp/#main`);
+    const main = page.locator('.esp-demo-main');
+    await expect(main.getByText(copy.before)).toBeVisible();
+    await main.locator('[data-esp-request-status]').selectOption('resolved');
+    await expect(main.locator('[data-request-id]:visible')).toHaveCount(1);
+    await main.locator('[data-esp-region]').selectOption('south');
+    await main.locator('[data-esp-range]').selectOption('7');
+    await expect(main.locator('[data-esp-summary-note]')).toHaveText(copy.oneDay);
+
+    await page.locator('#portal').click();
+    const portal = page.locator('.esp-demo-portal');
+    await expect(portal.getByText(copy.after)).toBeVisible();
+    await expect(portal.locator('.esp-timeline')).toContainText(copy.repair);
+    await portal.locator('.esp-report-details summary').click();
+    await expect(portal.locator('[data-esp-report-body]')).toContainText(copy.report);
+    await portal.locator('[data-esp-machine]').selectOption('l07');
+    await expect(portal.getByText('SR-042').filter({ visible: true })).toHaveCount(0);
+  });
+}
+
 test('MyESP demo filters, availability math and fictional guardrails', async ({ page }) => {
   const eagleHosts: string[] = [];
   page.on('request', req => {

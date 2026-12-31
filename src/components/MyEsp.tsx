@@ -11,8 +11,10 @@ import {
   formatVisit,
   machineById,
   machineDays,
+  missingNote,
   requests,
   statusLabel,
+  storyRequest,
   summarize,
   dayPercent,
   chartViewWidth,
@@ -142,9 +144,6 @@ function AvailabilityBlock({
 }) {
   const pl = lang === "pl"
   const summary = summarize(days)
-  const missingNote = summary.missing
-    ? (pl ? `${summary.missing} dni bez pomiaru w tym okresie.` : `${summary.missing} days without measurement in this period.`)
-    : (pl ? "Wszystkie dni mają pomiar dostępności." : "Every day has an availability reading.")
 
   return (
     <section className="esp-availability" aria-labelledby={chartId}>
@@ -152,7 +151,7 @@ function AvailabilityBlock({
         <h4 id={chartId} data-esp-heading={chartId.startsWith("esp-main") ? "" : undefined}>{heading}</h4>
         <p className="esp-kpi">
           <span data-esp-summary-percent>{formatPercent(summary.percent, lang)}</span>
-          <small data-esp-summary-note>{missingNote}</small>
+          <small data-esp-summary-note>{missingNote(summary.missing, lang)}</small>
         </p>
       </div>
       <svg className="esp-chart" viewBox={`0 0 ${chartViewWidth(days.length)} 88`} role="img" aria-labelledby={chartId}>
@@ -208,6 +207,7 @@ function MainDashboard({ lang }: { lang: Lang }) {
           <span>{pl ? "Koordynator serwisu" : "Service coordinator"}</span>
         </div>
         <div className="esp-body esp-dash">
+          <small>{pl ? "Stan przed wizytą SR-042" : "Before the SR-042 visit"}</small>
           <p className="esp-preset">
             {pl ? "Północ" : "North"}
             {" · "}
@@ -238,7 +238,7 @@ function MainDashboard({ lang }: { lang: Lang }) {
           <div className="esp-requests" data-esp-request-list aria-label={pl ? "Zgłoszenia serwisowe" : "Service requests"}>
             {requests.map(request => {
               const machine = machineById(request.machineId)
-              const open = request.id === "SR-042"
+              const open = request === storyRequest
               return (
                 <details
                   key={request.id}
@@ -265,7 +265,7 @@ function MainDashboard({ lang }: { lang: Lang }) {
                     </div>
                     <div>
                       <dt>{pl ? "Opis" : "Summary"}</dt>
-                      <dd>{request.id === "SR-042"
+                      <dd>{request === storyRequest
                         ? (pl ? "Nierówna krawędź na trzech ostatnich detalach." : "Rough edge on the last three parts.")
                         : (pl ? "Zgłoszenie utrzymaniowe." : "Routine maintenance request.")}</dd>
                     </div>
@@ -350,29 +350,30 @@ function PortalDashboard({ lang }: { lang: Lang }) {
             heading={pl ? "Dostępność maszyny" : "Machine availability"}
             chartId="esp-portal-chart"
           />
-          <section className="esp-timeline" aria-label={pl ? "Postęp SR-042" : "SR-042 progress"}>
-            <h4>SR-042</h4>
-            <ol>
-              <li><b>{pl ? "Zgłoszono" : "Submitted"}</b><span>2024-05-12</span></li>
-              <li><b>{pl ? "Wizyta zaplanowana" : "Visit scheduled"}</b><span>{formatVisit("2024-05-14T09:30", lang)}</span></li>
-              <li><b>{statusLabel("resolved", lang)}</b><span>{pl ? "Kalibracja stołu, potwierdzono jakość cięcia." : "Table recalibrated, cut quality confirmed."}</span></li>
-            </ol>
-          </section>
-          <p className="esp-empty" data-esp-report-empty hidden>
-            {pl ? "Ta maszyna nie ma raportu w tym przykładzie." : "This machine has no report in the example."}
-          </p>
-          <details className="esp-report-details" data-esp-report-details>
-            <summary>
-              <Icon path="M5 2h10l4 4v16H5z M14 2v6h5 M9 12h6 M9 16h4" />
-              {pl ? "Raport serwisowy (symulacja)" : "Service report (simulation)"}
-              <small>PDF</small>
-            </summary>
-            <p data-esp-report-body>
-              {pl
-                ? "Wizyta 14.05.2024: wymieniono końcówkę, skorygowano parametry cięcia i wykonano próbne detale. Dostępność Laser 02 w ostatnich 30 dniach: 81,1%."
-                : "Visit on 14 May 2024: nozzle replaced, cut parameters adjusted and test parts completed. Laser 02 availability over the last 30 days: 81.1%."}
-            </p>
-          </details>
+          <div className="esp-story" data-esp-story>
+            <section className="esp-timeline" aria-label={pl ? "Postęp SR-042" : "SR-042 progress"}>
+              <h4>SR-042</h4>
+              <small>{pl ? "Stan po wizycie SR-042" : "After the SR-042 visit"}</small>
+              <ol>
+                <li><b>{pl ? "Zgłoszono" : "Submitted"}</b><span>{formatVisit("2024-05-12T14:20", lang)}</span></li>
+                <li><b>{pl ? "Wizyta serwisowa" : "Service visit"}</b><span>{formatVisit(storyRequest.visit, lang)}</span></li>
+                <li><b>{statusLabel("resolved", lang)}</b><span>{pl ? "Wymieniono dyszę, potwierdzono jakość cięcia." : "Nozzle replaced, cut quality confirmed."}</span></li>
+              </ol>
+            </section>
+            <details className="esp-report-details" data-esp-report-details>
+              <summary>
+                <Icon path="M5 2h10l4 4v16H5z M14 2v6h5 M9 12h6 M9 16h4" />
+                {pl ? "Raport serwisowy (symulacja)" : "Service report (simulation)"}
+                <small>PDF</small>
+              </summary>
+              <p data-esp-report-body>
+                {pl
+                  ? `Wizyta 14.05.2024: wymieniono dyszę, skorygowano parametry cięcia i wykonano próbne detale. Dostępność Laser 02 w ostatnich 30 dniach: ${formatPercent(summarize(days).percent, lang)}.`
+                  : `Visit on 14 May 2024: nozzle replaced, cut parameters adjusted and test parts completed. Laser 02 availability over the last 30 days: ${formatPercent(summarize(days).percent, lang)}.`}
+              </p>
+            </details>
+          </div>
+          <p className="esp-empty" data-esp-report-empty hidden />
         </div>
       </div>
     </div>

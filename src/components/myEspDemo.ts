@@ -18,7 +18,7 @@ export type Machine = {
 }
 
 export type RequestRecord = {
-  id: 'SR-042' | 'SR-038' | 'SR-051'
+  id: 'SR-029' | 'SR-042' | 'SR-038' | 'SR-051'
   machineId: string
   region: Exclude<Region, 'all'>
   status: Status
@@ -71,8 +71,13 @@ export const machines: Machine[] = [
   },
 ]
 
+export const storyRequest: RequestRecord = {
+  id: 'SR-042', machineId: 'l02', region: 'north', status: 'scheduled', technician: 'Alex Nowak', visit: '2024-05-14T09:30',
+}
+
 export const requests: RequestRecord[] = [
-  { id: 'SR-042', machineId: 'l02', region: 'north', status: 'scheduled', technician: 'Alex Nowak', visit: '2024-05-14T09:30' },
+  storyRequest,
+  { id: 'SR-029', machineId: 'l07', region: 'north', status: 'resolved', technician: 'Alex Nowak', visit: '2024-04-24T11:00' },
   { id: 'SR-038', machineId: 'l07', region: 'north', status: 'open', technician: null, visit: null },
   { id: 'SR-051', machineId: 'l11', region: 'south', status: 'scheduled', technician: 'Mina Berg', visit: '2024-05-16T13:00' },
 ]
@@ -119,6 +124,12 @@ export function summarize(days: DayPoint[]): Summary {
   const planned = measured.reduce((sum, day) => sum + day.planned, 0)
   const percent = planned === 0 ? null : Math.round((available / planned) * 1000) / 10
   return { available, planned, percent, missing: days.length - measured.length }
+}
+
+export function missingNote(missing: number, lang: Lang): string {
+  if (missing === 0) return lang === 'pl' ? 'Wszystkie dni mają pomiar dostępności.' : 'Every day has an availability reading.'
+  if (lang === 'pl') return `${missing} ${missing === 1 ? 'dzień' : 'dni'} bez pomiaru w tym okresie.`
+  return `${missing} ${missing === 1 ? 'day' : 'days'} without measurement in this period.`
 }
 
 export function sliceCount(range: Range): { start: number, count: Range } {
