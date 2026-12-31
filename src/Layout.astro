@@ -55,7 +55,7 @@ const sections = [
       <link rel="alternate" hreflang={locale} href={new URL(route,url).href}/>)}
     {!notFound && <script type="application/ld+json" is:inline set:html={JSON.stringify({
       '@context':'https://schema.org', '@type':'Person', name:'Mateusz Kropidłowski',
-      jobTitle:'Full-Stack .NET Developer', sameAs:[github, linkedin],
+      jobTitle:'Full-Stack Developer', sameAs:[github, linkedin],
       url: Astro.site ? new URL(home, Astro.site).href : undefined,
       knowsAbout:['C#','.NET','React','TypeScript','Azure']
     })}/>}

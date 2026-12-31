@@ -1,4 +1,4 @@
-# Mateusz Kropidłowski · Full-Stack .NET Developer
+# Mateusz Kropidłowski · Full-Stack Developer (.NET and React)
 
 Live site: [mateuszkropidlowski.dev](https://mateuszkropidlowski.dev) · [Wersja polska](https://mateuszkropidlowski.dev/pl/)
 

@@ -17,20 +17,22 @@ const copy = {
     architecture: 'Platform architecture',
     question: 'Why does Desktop go through Link?',
     constraint: 'Machine controllers expose data in different ways. Operators still need a consistent way to report a problem, regardless of the machine they use.',
-    tradeoff: 'Desktop handles the operator interface. Link handles machine integration and cloud synchronization. This separation keeps machine-specific logic out of the interface, but Desktop relies on Link to submit a request.',
+    approach: 'When Link starts, it recognizes the machine’s control system and picks the matching code for reading the serial number, logs, laser data and PLC. Desktop always calls the same local API, so its interface contains no controller-specific code.',
+    tradeoff: 'The cost is a dependency. Desktop cannot submit a request unless Link is running on the machine.',
+    gateways: 'The web applications are separated too. Main and Portal use the same cloud services, each through its own gateway. The customer gateway does not expose internal service functions.',
     engineering: 'Engineering',
     contribution: 'My contribution',
+    scope: 'For about 3.5 years, I took features from a conversation with service technicians to a production release, working across the React interface, the API, SQL Server and Azure.',
     areas: [
-      ['Web & API', 'I worked directly with service technicians and built React and TypeScript dashboards for Main and Portal with TanStack Query and Zustand. I implemented REST APIs with ASP.NET Core, EF Core and SQL Server.'],
+      ['Web & API', 'I built React and TypeScript dashboards for Main and Portal with TanStack Query and Zustand. I implemented REST APIs with ASP.NET Core, EF Core and SQL Server.'],
       ['Machine integration', 'I contributed to MyESP Link, a .NET 6 service running on the machine. I worked on its local HTTP API, SQLite, MQTT and integrations with the operator panel (HMI) and industrial controllers (PLCs).'],
       ['Testing & delivery', 'I implemented recurring and one-off jobs with Hangfire, wrote unit and integration tests with NUnit and deployed MyESP to production in Azure using the team’s existing CI/CD workflows.'],
     ],
-    demoNote: 'In the walkthrough simulation above, one fictional dataset powers the availability chart and the day-by-day table so the numbers always stay in sync.',
     more: 'More about my experience',
   },
   pl: {
     description: 'Prześledź drogę zgłoszenia od operatora maszyny do raportu dla klienta. Zobacz, jak wykorzystałem React, .NET i Azure w MyESP.',
-    back: 'Wybrany projekt',
+    back: 'Wybrane projekty',
     intro: 'MyESP to platforma serwisowa Eagle Lasers. Operator zgłasza problem przy maszynie, zespół serwisowy planuje wizytę, a klient sprawdza jej wyniki online.',
     walkthrough: 'Jak działa platforma',
     heading: 'Jedno zgłoszenie. Cztery aplikacje.',
@@ -39,15 +41,17 @@ const copy = {
     architecture: 'Architektura platformy',
     question: 'Dlaczego Desktop korzysta z usługi Link?',
     constraint: 'Sterowniki maszyn udostępniają dane na różne sposoby. Operator powinien jednak móc zgłosić problem w taki sam sposób na każdej maszynie.',
-    tradeoff: 'Desktop odpowiada za interfejs operatora, a Link za integrację z maszyną i synchronizację z chmurą. Dzięki temu kod interfejsu nie zależy od typu sterownika. Żeby wysłać zgłoszenie, Desktop potrzebuje jednak działającej usługi Link.',
+    approach: 'Link przy starcie rozpoznaje sterowanie maszyny i dobiera kod, który odczytuje numer seryjny, logi, dane lasera i PLC. Desktop zawsze wywołuje to samo lokalne API, więc jego interfejs nie zawiera kodu zależnego od sterownika.',
+    tradeoff: 'Kosztem jest zależność między aplikacjami. Desktop nie wyśle zgłoszenia, jeśli na maszynie nie działa Link.',
+    gateways: 'Aplikacje webowe też są rozdzielone. Main i Portal korzystają z tych samych usług w chmurze, ale każda przez własną bramę. Brama dla klientów nie udostępnia wewnętrznych funkcji serwisu.',
     engineering: 'Prace programistyczne',
     contribution: 'Mój wkład',
+    scope: 'Przez ok. 3,5 roku prowadziłem funkcje od rozmowy z serwisantami do wdrożenia na produkcję. Pracowałem nad interfejsem w React, API, bazą SQL Server i wdrożeniami w Azure.',
     areas: [
-      ['Aplikacje webowe i API', 'Współpracowałem bezpośrednio z serwisantami. Budowałem pulpity Main i Portal w React i TypeScript z TanStack Query i Zustand. Implementowałem API REST w ASP.NET Core z EF Core i SQL Server.'],
+      ['Aplikacje webowe i API', 'Budowałem pulpity Main i Portal w React i TypeScript z TanStack Query i Zustand. Implementowałem API REST w ASP.NET Core z EF Core i SQL Server.'],
       ['Integracja z maszyną', 'Współtworzyłem MyESP Link, usługę działającą na maszynie w środowisku .NET 6. Pracowałem nad lokalnym API HTTP, obsługą SQLite i MQTT oraz integracją z panelem operatora (HMI) i sterownikami PLC.'],
       ['Testy i wdrożenia', 'Implementowałem zadania cykliczne i jednorazowe w Hangfire. Pisałem testy jednostkowe i integracyjne w NUnit. Wdrażałem MyESP na produkcję w Azure, korzystając z istniejących procesów CI/CD zespołu.'],
     ],
-    demoNote: 'W symulacji powyżej jeden fikcyjny zestaw danych zasila wykres dostępności i tabelę dzień po dniu, żeby wartości zawsze były spójne.',
     more: 'Więcej o moim doświadczeniu',
   },
 }[lang];
@@ -73,16 +77,18 @@ const copy = {
     </div>
     <div>
       <p class="intro">{copy.constraint}</p>
+      <p class="intro">{copy.approach}</p>
       <p class="intro">{copy.tradeoff}</p>
+      <p class="intro">{copy.gateways}</p>
     </div>
   </section>
   <section class="block">
     <span class="tag">03 / {copy.engineering}</span>
     <h2>{copy.contribution}</h2>
+    <p class="intro">{copy.scope}</p>
     <div class="areas">
       {copy.areas.map(([heading, body]) => <article><h3>{heading}</h3><p>{body}</p></article>)}
     </div>
-    <p class="intro demo-note">{copy.demoNote}</p>
     <a class="btn" href={`${home}#experience`}>{copy.more} →</a>
   </section>
 </Layout>
@@ -109,7 +115,6 @@ const copy = {
   .intro { max-width:66ch; margin-bottom:30px }
   .scenario :global(a) { color:var(--blue); font-weight:600; text-underline-offset:.22em }
   .disclaimer { font-size:clamp(15px,1.2vw,17px); color:var(--muted); margin-bottom:1.25rem }
-  .demo-note { margin-top:-8px; margin-bottom:28px; font-size:clamp(15px,1.2vw,17px); color:var(--muted) }
   .block :global(.esp-flow) { padding:clamp(12px,2vw,28px); border:1px solid var(--line); border-radius:16px; background:var(--surface) }
   .architecture p { margin-bottom:0 }
   .architecture p+p { margin-top:1em }

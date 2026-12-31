@@ -9,7 +9,7 @@ const project = pl ? '/pl/work/myesp/' : '/work/myesp/';
 const raceDemo = 'https://race.mateuszkropidlowski.dev/';
 const raceCode = 'https://github.com/Wordikk/race-pace';
 const cv = pl ? '/Mateusz-Kropidlowski-CV-PL.pdf' : '/Mateusz-Kropidlowski-CV.pdf';
-const role = pl ? 'Programista Full Stack .NET' : 'Full-Stack .NET Developer';
+const role = `Full-Stack Developer · ${pl ? '.NET i React' : '.NET & React'}`;
 const description = pl
   ? 'Tworzę oprogramowanie dla przemysłu, od usług .NET na maszynach po aplikacje React i API w Azure. Poznaj projekt MyESP.'
   : 'I build software for industrial teams, from machine-side .NET services to React web apps and Azure APIs. Explore my work on MyESP.';
@@ -86,14 +86,14 @@ const qualifications = [
     <div class="art"><StackArt lang={lang}/></div>
   </section>
   <section id="work" class="block">
-    <span class="tag">01 / {pl ? 'Wybrany projekt' : 'Selected work'}</span>
+    <span class="tag">01 / {pl ? 'Wybrane projekty' : 'Selected work'}</span>
     <article>
       <div>
         <h2>MyESP</h2>
         <h3>{pl ? 'Platforma serwisowa dla przemysłu' : 'Industrial service platform'}</h3>
         <p class="intro">{pl
-          ? 'Operator zgłasza problem przy maszynie, serwisant planuje wizytę, a klient sprawdza raport w portalu.'
-          : 'An operator reports a problem at the machine, the service team schedules a visit, and the customer reviews the report online.'}</p>
+          ? 'Operator zgłasza problem przy maszynie, serwisant planuje wizytę, a klient sprawdza raport w portalu. Przez ok. 3,5 roku wdrażałem na produkcję zmiany w tej platformie, od widoków w React po API i usługi na maszynach.'
+          : 'An operator reports a problem at the machine, the service team schedules a visit, and the customer reviews the report online. Over about 3.5 years, I shipped production changes to the platform, from React screens to APIs and machine-side services.'}</p>
         <a class="btn primary" href={project}>{pl ? 'Zobacz opis projektu' : 'Read case study'} <span aria-hidden="true">→</span></a>
       </div>
       <div class="blueprint" aria-hidden="true">
@@ -120,8 +120,8 @@ const qualifications = [
       </div>
       <div class="blueprint race-blueprint" aria-hidden="true">
         <div class="panel">
-          <div class="bar"><b>MONZA</b><span>LEC vs PIA · synthetic</span></div>
-          <div class="ticket"><small>46 / 53 laps</small><strong>Δ −2.5 ms</strong>
+          <div class="bar"><b>MONZA</b><span>LEC vs PIA · {pl ? 'symulacja' : 'synthetic'}</span></div>
+          <div class="ticket"><small>46 / 53 {pl ? 'okrążeń' : 'laps'}</small><strong>Δ −2.5 ms</strong>
             <div class="step">{pl ? 'Mediana tempa' : 'Median pace'}</div>
             <div class="step">{pl ? 'Strategia opon' : 'Tyre strategy'}</div>
             <div class="step">{pl ? 'Udostępnialny link' : 'Shareable link'}</div>
