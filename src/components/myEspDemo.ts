@@ -95,11 +95,10 @@ export function formatPercent(value: number | null, lang: Lang): string {
 }
 
 export function formatDay(date: string, lang: Lang): string {
-  const label = new Date(`${date}T12:00:00Z`).toLocaleDateString(lang === 'pl' ? 'pl-PL' : 'en-GB', {
+  return new Date(`${date}T12:00:00Z`).toLocaleDateString(lang === 'pl' ? 'pl-PL' : 'en-GB', {
     month: 'short',
     day: 'numeric',
   })
-  return label
 }
 
 export function formatVisit(iso: string | null, lang: Lang): string {
@@ -132,12 +131,12 @@ export function missingNote(missing: number, lang: Lang): string {
   return `${missing} ${missing === 1 ? 'day' : 'days'} without measurement in this period.`
 }
 
-export function sliceCount(range: Range): { start: number, count: Range } {
-  return { start: dayCount - range, count: range }
+export function sliceStart(range: Range): number {
+  return dayCount - range
 }
 
 export function machineDays(machine: Machine, range: Range): DayPoint[] {
-  const { start } = sliceCount(range)
+  const start = sliceStart(range)
   return dates.slice(start).map((date, offset) => ({
     date,
     available: machine.available[start + offset],
@@ -147,7 +146,7 @@ export function machineDays(machine: Machine, range: Range): DayPoint[] {
 
 export function fleetDays(region: Region, range: Range): DayPoint[] {
   const selected = machines.filter(machine => region === 'all' || machine.region === region)
-  const { start } = sliceCount(range)
+  const start = sliceStart(range)
   return dates.slice(start).map((date, offset) => {
     const index = start + offset
     const measured = selected.filter(machine => machine.available[index] !== null)

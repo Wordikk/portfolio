@@ -43,30 +43,30 @@ test('system changes apply until a keyboard choice overrides them across pages',
 
 for (const colorScheme of ['light','dark'] as const) {
   for (const width of [320, 390, 801, 1366]) {
-  test(`${colorScheme} layout at ${width}px`, async ({ page }) => {
-    await page.emulateMedia({colorScheme});
-    await page.setViewportSize({ width, height: 820 });
-    for (const path of ['/', '/work/myesp/']) {
-      await page.goto(path);
-      await page.evaluate(() => document.fonts.ready);
-      await expect(page.locator('html')).toHaveCSS('background-color', backgrounds[colorScheme]);
-      expect(await page.locator('.mast').evaluate(el => el.clientHeight)).toBeLessThan(90);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-      if (path === '/') {
-        expect(await page.locator('.hero .actions').evaluate(el => el.clientHeight)).toBeLessThan(65);
-        await expect(page.getByText('Mateusz Kropidłowski', {exact:true}).filter({visible:true})).toHaveCount(1);
-        const panels = page.locator('.panel');
-        await expect(panels).toHaveCount(2);
-        for (const panel of await panels.all()) {
-          expect(await panel.evaluate(el => {
-            const box = el.getBoundingClientRect();
-            const parent = el.parentElement!.getBoundingClientRect();
-            return box.left >= parent.left && box.right <= parent.right;
-          })).toBeTruthy();
+    test(`${colorScheme} layout at ${width}px`, async ({ page }) => {
+      await page.emulateMedia({colorScheme});
+      await page.setViewportSize({ width, height: 820 });
+      for (const path of ['/', '/work/myesp/']) {
+        await page.goto(path);
+        await page.evaluate(() => document.fonts.ready);
+        await expect(page.locator('html')).toHaveCSS('background-color', backgrounds[colorScheme]);
+        expect(await page.locator('.mast').evaluate(el => el.clientHeight)).toBeLessThan(90);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+        if (path === '/') {
+          expect(await page.locator('.hero .actions').evaluate(el => el.clientHeight)).toBeLessThan(65);
+          await expect(page.getByText('Mateusz Kropidłowski', {exact:true}).filter({visible:true})).toHaveCount(1);
+          const panels = page.locator('.panel');
+          await expect(panels).toHaveCount(2);
+          for (const panel of await panels.all()) {
+            expect(await panel.evaluate(el => {
+              const box = el.getBoundingClientRect();
+              const parent = el.parentElement!.getBoundingClientRect();
+              return box.left >= parent.left && box.right <= parent.right;
+            })).toBeTruthy();
+          }
         }
       }
-    }
-  });
+    });
   }
 }
 

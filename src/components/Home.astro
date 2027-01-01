@@ -11,8 +11,8 @@ const raceCode = 'https://github.com/Wordikk/race-pace';
 const cv = pl ? '/Mateusz-Kropidlowski-CV-PL.pdf' : '/Mateusz-Kropidlowski-CV.pdf';
 const role = `Full-Stack Developer · ${pl ? '.NET i React' : '.NET & React'}`;
 const description = pl
-  ? 'Tworzę oprogramowanie dla przemysłu, od usług .NET na maszynach po aplikacje React i API w Azure. Poznaj projekt MyESP.'
-  : 'I build software for industrial teams, from machine-side .NET services to React web apps and Azure APIs. Explore my work on MyESP.';
+  ? 'Tworzę oprogramowanie dla przemysłu. Pracuję przy usługach .NET na maszynach, aplikacjach React i API w Azure. Poznaj projekt MyESP.'
+  : 'I build software for industrial teams. I work on machine-side .NET services, React web apps and Azure APIs. See my work on MyESP.';
 const steps = pl
   ? ['Przyjęto zgłoszenie', 'Przydzielono serwisanta', 'Zaplanowano wizytę']
   : ['Request submitted', 'Technician assigned', 'Visit scheduled'];
@@ -22,7 +22,7 @@ const skills = [
     tools: 'React, TypeScript, TanStack Query, Zustand, MUI',
     icon: 'M4 3h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM2 8h20M6 5.5h.1m2.9 0h.1M9 12l-3 2.5L9 17m6-5 3 2.5-3 2.5',
     example: pl
-      ? 'W MyESP budowałem widoki w React i TypeScript. Do pobierania danych z API używałem TanStack Query, a do zarządzania stanem aplikacji – Zustand.'
+      ? 'W MyESP budowałem widoki w React i TypeScript. Do pobierania danych z API używałem TanStack Query. Do stanu aplikacji używałem Zustand.'
       : 'I built MyESP screens in React and TypeScript, using TanStack Query for API data and Zustand for application state.',
   },
   {
@@ -67,14 +67,14 @@ const qualifications = [
   },
 ];
 ---
-<Layout lang={lang} title={`Mateusz Kropidłowski — ${role}`} description={description}>
+<Layout lang={lang} title={`Mateusz Kropidłowski, ${role}`} description={description}>
   <section class="hero">
     <div>
       <span class="tag"><span class="who">Mateusz Kropidłowski</span>{role}</span>
-      <h1>{pl ? <>Od maszyn<br/>przemysłowych<br/><span>do chmury.</span></> : <>From industrial<br/>machines to<br/><span>the cloud.</span></>}</h1>
+      <h1>{pl ? <>Oprogramowanie<br/>dla przemysłu<br/><span>i chmury.</span></> : <>Software for<br/>industrial machines<br/><span>and the cloud.</span></>}</h1>
       <p class="intro">{pl
-        ? 'Tworzę oprogramowanie dla przemysłu – od usług .NET działających na maszynach po aplikacje w React dla serwisantów.'
-        : 'I build software for industrial teams, from .NET services running on machines to React applications used by service technicians.'}</p>
+        ? 'Tworzę oprogramowanie dla przemysłu. Są to usługi .NET działające na maszynach i aplikacje React, z których korzystają serwisanci.'
+        : 'I build software for industrial teams. I write .NET services that run on machines and React applications that service technicians use.'}</p>
       <div class="actions">
         <a class="btn primary" href={project}>{pl ? 'Poznaj MyESP' : 'Explore MyESP'} <span aria-hidden="true">→</span></a>
         <a class="btn" href={cv} download>{pl ? 'Pobierz CV' : 'Download CV'}
@@ -92,8 +92,8 @@ const qualifications = [
         <h2>MyESP</h2>
         <h3>{pl ? 'Platforma serwisowa dla przemysłu' : 'Industrial service platform'}</h3>
         <p class="intro">{pl
-          ? 'Gdy maszyna stoi, zgłoszenie w systemie dostaje najwyższy priorytet, a serwis może zareagować bez czekania na telefon lub e-mail. Odpowiadałem za ten projekt i przez ok. 3,5 roku wdrażałem zmiany na produkcję, od widoków w React po API i usługi na maszynach.'
-          : 'When a machine stops, its service request gets the highest priority, so the service team can respond without waiting for a phone call or an email. I was responsible for the project and shipped production changes for about 3.5 years, from React screens to APIs and machine-side services.'}</p>
+          ? 'Gdy maszyna stoi, zgłoszenie w systemie dostaje najwyższy priorytet, a serwis może zareagować bez czekania na telefon lub e-mail. Odpowiadałem za ten projekt i przez ok. 3,5 roku wdrażałem zmiany na produkcję. Praca obejmowała widoki w React, API i usługi na maszynach.'
+          : 'When a machine stops, its service request gets the highest priority, so the service team can respond without waiting for a phone call or an email. I was responsible for the project and shipped production changes for about 3.5 years. I worked on React screens, APIs and machine-side services.'}</p>
         <a class="btn primary" href={project}>{pl ? 'Zobacz opis projektu' : 'Read case study'} <span aria-hidden="true">→</span></a>
       </div>
       <div class="blueprint" aria-hidden="true">
@@ -109,8 +109,8 @@ const qualifications = [
         <h2>Race Pace</h2>
         <h3>{pl ? 'Porównanie tempa kierowców w wyścigu' : 'Driver pace comparison in one race'}</h3>
         <p class="intro">{pl
-          ? 'Dashboard React i API ASP.NET Core: mediana tempa, strategia opon i postoje. Publiczne demo używa symulowanych czasów i strategii, nie wyników wyścigu.'
-          : 'React dashboard and ASP.NET Core API for median pace, tyre stints and pit stops. The public demo uses simulated timings and strategies, not race results.'}</p>
+          ? 'Dashboard React i API ASP.NET Core do mediany tempa, strategii opon i postojów. Publiczne demo używa symulowanych czasów i strategii.'
+          : 'React dashboard and ASP.NET Core API for median pace, tyre stints and pit stops. The public demo uses simulated timings and strategies.'}</p>
         <div class="actions">
           <a class="btn primary" href={raceDemo} rel="noopener noreferrer">{pl ? 'Otwórz demo' : 'Open live demo'} <span aria-hidden="true">→</span></a>
           <a class="btn" href={raceCode} rel="noopener noreferrer">{pl ? 'Kod źródłowy' : 'Source code'}
@@ -134,13 +134,13 @@ const qualifications = [
     <div>
       <span class="tag">02 / {pl ? 'Doświadczenie' : 'Experience'}</span>
       <h2>{pl ? <>Praca<br/>w EAGLE</> : <>Engineering<br/>at EAGLE</>}</h2>
-      <span class="meta">{pl ? 'Czerwiec 2022 — obecnie' : 'June 2022 — Present'}</span>
+      <span class="meta">{pl ? 'Od czerwca 2022' : 'June 2022 to Present'}</span>
     </div>
     <div>
       <h3>{pl ? 'Inżynier oprogramowania' : 'Software Engineer'}</h3>
       <p>{pl
         ? 'Zaczynałem od aplikacji Windows do wycinarek laserowych. Najpierw pracowałem w C# i WPF, a później także z WinUI i wzorcem MVVM.'
-        : 'I started with Windows applications for laser cutting machines, working with C# and WPF, and later with WinUI and MVVM.'}</p>
+        : 'I started with Windows applications for laser cutting machines. I worked with C# and WPF, then with WinUI and MVVM.'}</p>
       <p>{pl
         ? 'Odpowiadałem za projekt MyESP. Zaczynałem sam, a później kierowałem pracą w zespole liczącym maksymalnie 5 osób. Współpracowałem bezpośrednio z serwisantami. Budowałem interfejsy w React i REST API, pisałem testy oraz wdrażałem platformę w Azure.'
         : 'I was responsible for the MyESP project. I started alone and later led the work in a team of up to five people. I worked directly with service technicians. I built React interfaces and REST APIs, wrote unit and integration tests, and deployed the platform to Azure.'}</p>
@@ -165,14 +165,14 @@ const qualifications = [
     <div>
       <h3>{pl ? 'Jak pracuję' : 'How I work'}</h3>
       <p>{pl
-        ? 'W EAGLE rozmawiam bezpośrednio z serwisantami. Rozwijam zarówno oprogramowanie działające na maszynach, jak i aplikację internetową, w której serwisanci obsługują zgłoszenia.'
-        : 'At EAGLE, I work directly with service technicians. I develop both the software running on the machines and the web application technicians use to manage requests.'}</p>
+        ? 'W EAGLE rozmawiam bezpośrednio z serwisantami. Rozwijam oprogramowanie działające na maszynach i aplikację internetową, w której serwisanci obsługują zgłoszenia.'
+        : 'At EAGLE, I work directly with service technicians. I develop the software that runs on the machines and the web application that technicians use to manage requests.'}</p>
       <p>{pl
-        ? 'W zespole korzystam z Gita, zgłaszam zmiany do przeglądu i sprawdzam kod innych osób. W codziennej pracy używam też edytora Cursor i agentów AI.'
-        : 'I use Git and pull requests to share changes with my team and review code. I also use Cursor and AI coding agents in my day-to-day work.'}</p>
+        ? 'W zespole korzystam z Gita, zgłaszam zmiany do przeglądu i sprawdzam kod innych osób. W codziennej pracy używam edytora Cursor i agentów AI.'
+        : 'I use Git and pull requests to share changes with my team and review code. I use Cursor and AI coding agents in daily work.'}</p>
       <p>{pl
-        ? 'Moim ojczystym językiem jest polski. Znam angielski na poziomie C1 i podstawy niemieckiego. Po pracy śledzę Formułę 1, piłkę nożną i esport. Interesuję się też analizą danych.'
-        : 'Polish is my native language. I speak English at C1 level and know basic German. Outside work, I follow Formula 1, football and esports, and enjoy digging into data.'}</p>
+        ? 'Moim ojczystym językiem jest polski. Znam angielski na poziomie C1 i podstawy niemieckiego. Po pracy śledzę Formułę 1, piłkę nożną i esport. Interesuję się analizą danych.'
+        : 'Polish is my native language. I speak English at C1 level and know basic German. Outside work, I follow Formula 1, football and esports. I also look at data analysis.'}</p>
       {qualifications.map(({heading, entries}) => (
         <div class="credentials">
           <h3>{heading}</h3>

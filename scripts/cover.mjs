@@ -1,3 +1,4 @@
+import { copyFile } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
 
 const browser = await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : 'chromium' });
@@ -20,7 +21,6 @@ try {
     await page.screenshot({ path: `.astro/${file}.png` });
   }
   // Update public assets only after both captures to avoid a Vite reload.
-  const { copyFile } = await import('node:fs/promises');
   for (const file of ['portfolio','portfolio-pl']) {
     await copyFile(`.astro/${file}.png`, `public/${file}.png`);
   }

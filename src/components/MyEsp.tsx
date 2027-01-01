@@ -20,8 +20,6 @@ import {
   chartViewWidth,
 } from "./myEspDemo"
 
-type LangProp = Lang
-
 const steps = [
   {
     id: "desktop",
@@ -73,7 +71,7 @@ const steps = [
     name: "Portal",
     en: {
       role: "Customer",
-      title: "Follow the request through to resolution",
+      title: "Follow the request until the issue is resolved",
       text: "The customer tracks SR-042 in Portal. After the visit, they can see that the issue is resolved and read the service report for their machine.",
     },
     pl: {
@@ -96,34 +94,38 @@ function Icon({ path }: { path: string }) {
   )
 }
 
+const barClassFor = (value: number | null) => {
+  if (value === null) return "esp-chart-bar esp-chart-bar--missing"
+  if (value === 0) return "esp-chart-bar esp-chart-bar--zero"
+  return "esp-chart-bar"
+}
+
+const barTitleFor = (day: DayPoint, lang: Lang) => {
+  const value = dayPercent(day)
+  const label = formatDay(day.date, lang)
+  if (value === null) return lang === "pl" ? `${label}: brak pomiaru` : `${label}: no measurement`
+  return `${label}: ${formatPercent(value, lang)}`
+}
+
 function ChartBars({ days, lang }: { days: DayPoint[], lang: Lang }) {
   return (
     <g data-esp-bars>
       {days.map((day, index) => {
         const value = dayPercent(day)
         const height = value === null ? 4 : Math.max(6, Math.round((value / 100) * 72))
-        const y = 80 - height
-        const title = value === null
-          ? (lang === "pl" ? `${formatDay(day.date, lang)}: brak pomiaru` : `${formatDay(day.date, lang)}: no measurement`)
-          : `${formatDay(day.date, lang)}: ${formatPercent(value, lang)}`
-        const barClass = value === null
-          ? "esp-chart-bar esp-chart-bar--missing"
-          : value === 0
-            ? "esp-chart-bar esp-chart-bar--zero"
-            : "esp-chart-bar"
         return (
           <rect
             key={day.date}
-            className={barClass}
+            className={barClassFor(value)}
             data-date={day.date}
             x={index * 14}
-            y={y}
+            y={80 - height}
             width={12}
             height={height}
             rx={2}
             fill={value !== null && value !== 0 ? "var(--esp-blue)" : undefined}
           >
-            <title>{title}</title>
+            <title>{barTitleFor(day, lang)}</title>
           </rect>
         )
       })}
@@ -419,7 +421,7 @@ function Illustration({ step, lang }: { step: Step, lang: Lang }) {
   )
 }
 
-export default function MyEsp({ lang }: { lang: LangProp }) {
+export default function MyEsp({ lang }: { lang: Lang }) {
   const pl = lang === "pl"
 
   return (

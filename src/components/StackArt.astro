@@ -2,8 +2,8 @@
 interface Props { lang?: 'en' | 'pl' }
 const { lang = 'en' } = Astro.props;
 const copy = lang === 'pl' ? {
-  diagram: 'Trzy warstwy systemu: panel internetowy, usługi .NET i sterownik przemysłowy.',
-  hint: 'Wybierz warstwę, aby poznać technologie.',
+  diagram: 'Trzy warstwy systemu. Są to panel internetowy, usługi .NET i sterownik przemysłowy.',
+  hint: 'Wybierz warstwę, aby zobaczyć jej technologie.',
   names: ['Panel WWW', '.NET', 'Maszyna'],
   details: [
     'React i TypeScript wyświetlają dane maszyny.',
@@ -11,13 +11,13 @@ const copy = lang === 'pl' ? {
     'Aplikacja WPF korzysta z lokalnego API usługi Link.',
   ],
 } : {
-  diagram: 'An exploded view of three software layers: a web dashboard, .NET services and an industrial controller.',
-  hint: 'Select a layer to explore its technology.',
+  diagram: 'An exploded view of three software layers. They are a web dashboard, .NET services and an industrial controller.',
+  hint: 'Select a layer to see its technology.',
   names: ['Web UI', '.NET', 'Machine'],
   details: [
     'React and TypeScript display machine data.',
     'ASP.NET Core exposes data through a REST API.',
-    'The WPF app uses Link’s local HTTP API.',
+    'The WPF app uses Link\'s local HTTP API.',
   ],
 };
 const layers = [

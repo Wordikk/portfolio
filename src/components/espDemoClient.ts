@@ -78,8 +78,8 @@ function updateAvailability(root: HTMLElement, lang: Lang) {
   if (note) note.textContent = missingNote(summary.missing, lang)
   if (status) {
     status.textContent = lang === 'pl'
-      ? `Wykres zaktualizowany: ${formatPercent(summary.percent, lang)} dostępności za ${range} dni.`
-      : `Chart updated: ${formatPercent(summary.percent, lang)} availability over ${range} days.`
+      ? `Wykres zaktualizowany. Dostępność za ${range} dni wynosi ${formatPercent(summary.percent, lang)}.`
+      : `Chart updated. Availability over ${range} days is ${formatPercent(summary.percent, lang)}.`
   }
   if (chart) chart.setAttribute('viewBox', `0 0 ${chartViewWidth(days.length)} 88`)
   if (bars) {
